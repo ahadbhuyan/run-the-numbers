@@ -1,0 +1,13 @@
+# Vertical cuts for batch 7 (clip_intake.py cuts earth-physics-shorts). Zero-credit batch.
+# ev_* are seconds cut from NASA's "4K Earth Views Extended Cut" (jsc2021m000138, ~large rendition).
+curve:     {src: footage/ev_curve.mp4, start: 2, end: 14, box: [0, 0, 1, 0.88]}
+ocean:     {src: footage/ev_ocean.mp4, start: 2, end: 14}
+limb:      {src: footage/ev_limb.mp4, start: 8, end: 20, box: [0, 0.07, 1, 1]}
+eye:       {src: footage/ev_eye.mp4, start: 5, end: 17, box: [0.1, 0, 0.7, 0.82]}
+station:   {src: footage/ev_station.mp4, start: 5, end: 17, box: [0.2, 0, 0.7, 1]}
+erin:      {src: footage/jsc2025m000148-Hurricane_Erin_Seen_From_International_Space_Station.mp4, start: 126, end: 138, box: [0, 0, 0.75, 1]}
+marble_na: {src: footage/GSFC_20171208_Archive_e001386.jpg}
+
+# Clip paid for in an earlier batch (mid-Short only, never an opener).
+reuse_rift: {src: ../earth-future-shorts/higgsfield/v3.mp4, start: 0, end: 10}
+marble_east: {src: footage/GSFC_20171208_Archive_e001788.jpg}

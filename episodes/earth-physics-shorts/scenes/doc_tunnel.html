@@ -1,0 +1,592 @@
+<!doctype html>
+<!--
+  Scene "doc_tunnel": documentary-collage style (2026-11-08), inspired by Magnates Media, with
+  Johnny Harris-style marker annotation drawn on the NASA photo. Our material only (NASA Blue Marble,
+  numbers.json, the PREM fall simulation). Dark grade, film grain, hard cuts. Parts (design lengths,
+  every time scales with the real length; voice lines from short3):
+    hook  9.3 s  Blue Marble print taped on graph paper from frame 1; red line drawn through Earth,
+                 a dot drops to the far side, "38 min" lands on "38", a circle + "STUCK HERE?" on
+                 "stuck at the center", struck out on "You wouldn't."
+    open  6.2 s  the photo is cut away into Earth's layers, the tunnel line draws ("straight through the
+                 middle"), "AIR PUMPED OUT" tag, the faller speeds up to the center (flash)
+    past  3.0 s  same cutaway: the faller shoots past the center and slows to a stop at the far side
+    real  6.97 s glowing speed chart of the real-layers fall, hard cut to gold "38:11" landing on "38"
+    kola  12 s   Johnny Harris-style: NASA Blue Marble map zooms to the Kola borehole, marker circle,
+                 taped tag "7.6 miles deep" typed on; hard cut to the cutaway drawn to scale: 3,960 miles
+                 to the centre, the hole a red speck circled in marker, gold "0.19%"
+    test  10 s   the original smoke test (prints, gold number, chart)
+-->
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<style>
+  @font-face { font-family: "PF"; src: url(assets/fonts/PlayfairDisplay.ttf); font-weight: 400 900; }
+  @font-face { font-family: "GM"; src: url(assets/fonts/GeistMono-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: "GM"; src: url(assets/fonts/GeistMono-Bold.ttf); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0B0B0C; }
+  #root { position: relative; width: 100%; height: 100%; }
+  #stage { position: absolute; inset: 0; overflow: hidden; background: #0B0B0C; }
+  .beat { position: absolute; inset: 0; display: none; }
+  .paper { position: absolute; inset: -60px; transform-origin: 600px 820px; }
+  .paper > canvas.grid { position: absolute; inset: 0; }
+  .print { position: absolute; background: #F4F1EA; padding: 22px 22px 70px; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+  .print img { display: block; width: 100%; height: 100%; object-fit: cover; filter: contrast(1.08) saturate(.85) sepia(.12); }
+  .tape { position: absolute; width: 150px; height: 44px; background: rgba(236,226,196,.8); box-shadow: 0 2px 4px rgba(0,0,0,.15); }
+  /* A: test collage */
+  #tag { position: absolute; left: 120px; top: 1120px; padding: 14px 22px; background: #141414; color: #F4F1EA;
+         font-family: "GM"; font-size: 30px; letter-spacing: .06em; opacity: 0; }
+  #tag b { color: #FFB13B; font-weight: 700; }
+  /* H: hook */
+  #hp { left: 160px; top: 290px; width: 880px; height: 980px; }
+  #hann { position: absolute; left: 22px; top: 22px; width: 836px; height: 888px; }
+  #hsrc { position: absolute; left: 26px; bottom: 20px; font-family: "GM"; font-size: 24px; letter-spacing: .06em; color: #4A453D; }
+  #h38 { position: absolute; left: 610px; top: 990px; padding: 16px 30px 18px; background: #0E0E0E; opacity: 0;
+         box-shadow: 0 14px 30px rgba(0,0,0,.5); transform-origin: 50% 50%; }
+  #h38 .k { font-family: "GM"; font-size: 22px; letter-spacing: .14em; color: #F4F1EA; text-transform: uppercase; }
+  #h38 .v { font-family: "PF"; font-weight: 900; font-size: 104px; line-height: 1;
+            background: linear-gradient(180deg, #FFE7A3 0%, #F2B33D 45%, #B9761C 100%); -webkit-background-clip: text; color: transparent; }
+  #hstuck { position: absolute; left: 700px; top: 660px; padding: 12px 20px; background: #F4F1EA; opacity: 0;
+            font-family: "GM"; font-weight: 700; font-size: 36px; color: #141414; box-shadow: 0 8px 18px rgba(0,0,0,.4);
+            transform: rotate(-3deg); }
+  /* B: gold number */
+  #B { background: #070707; }
+  #kick { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-family: "GM"; font-size: 36px;
+          letter-spacing: .16em; text-transform: uppercase; color: #FFB13B; }
+  #big { position: absolute; left: 0; right: 0; top: 560px; text-align: center; font-family: "PF"; font-weight: 900;
+         font-size: 300px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums;
+         background: linear-gradient(180deg, #FFE7A3 0%, #F2B33D 45%, #B9761C 100%); -webkit-background-clip: text; color: transparent;
+         filter: drop-shadow(0 0 30px rgba(255,170,50,.35)); }
+  #sub { position: absolute; left: 0; right: 0; top: 920px; text-align: center; font-family: "GM"; font-size: 40px;
+         letter-spacing: .14em; text-transform: uppercase; color: #CFC6B4; }
+  /* C: chart */
+  #C { background: #101010; perspective: 1600px; }
+  #panel { position: absolute; left: 70px; top: 380px; width: 940px; height: 760px; transform-origin: 50% 50%; }
+  #panel canvas { position: absolute; inset: 0; }
+  /* X: cutaway */
+  #X { background: #0A0A0A; }
+  #xcv { position: absolute; inset: 0; }
+  #xair { position: absolute; left: 580px; top: 236px; padding: 12px 20px; background: #F4F1EA; opacity: 0;
+          font-family: "GM"; font-weight: 700; font-size: 30px; letter-spacing: .06em; color: #141414;
+          box-shadow: 0 8px 18px rgba(0,0,0,.5); transform: rotate(2deg); }
+  #grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; }
+  #vig { position: absolute; inset: 0; pointer-events: none;
+         background: radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="scene" data-no-timeline data-start="0" data-duration="__DURATION__" data-width="1080" data-height="1920">
+  <div id="stage" class="clip" data-start="0" data-duration="__DURATION__" data-track-index="0">
+    <div id="A" class="beat" style="background:#E2621F">
+      <div class="paper" id="paper">
+        <canvas class="grid" width="1200" height="2040"></canvas>
+        <div class="print" id="p2" style="left: 470px; top: 330px; width: 560px; height: 660px;"><img src="assets/textures/marble_east_1400.jpg" /></div>
+        <div class="print" id="p1" style="left: 110px; top: 480px; width: 640px; height: 760px;"><img src="assets/textures/marble_west_1400.jpg" /></div>
+        <div class="tape" id="t1" style="left: 150px; top: 452px; transform: rotate(-24deg);"></div>
+        <div class="tape" id="t2" style="left: 640px; top: 1180px; transform: rotate(-18deg);"></div>
+        <div class="tape" id="t3" style="left: 900px; top: 310px; transform: rotate(30deg);"></div>
+      </div>
+      <div id="tag">NASA · <b>BLUE MARBLE</b> 2012</div>
+    </div>
+    <div id="H" class="beat" style="background:#E2621F">
+      <div class="paper" id="hpaper">
+        <canvas class="grid" width="1200" height="2040"></canvas>
+        <div class="print" id="hp"><img src="assets/textures/marble_west_1400.jpg" />
+          <canvas id="hann" width="836" height="888"></canvas>
+          <div id="hsrc">NASA · Blue Marble, 2012</div>
+        </div>
+        <div class="tape" style="left: 120px; top: 270px; transform: rotate(-26deg);"></div>
+        <div class="tape" style="left: 930px; top: 1236px; transform: rotate(-20deg);"></div>
+        <div id="hstuck">STUCK HERE?</div>
+        <div id="h38"><div class="k">to the other side</div><div class="v">38 min</div></div>
+      </div>
+    </div>
+    <div id="B" class="beat"><div id="kick"></div><div id="big">00:00</div><div id="sub"></div></div>
+    <div id="C" class="beat">
+      <div id="panel"><canvas id="chart" width="940" height="760"></canvas></div>
+    </div>
+    <div id="X" class="beat">
+      <canvas id="xcv" width="1080" height="1920"></canvas>
+      <div id="xair">AIR PUMPED OUT</div>
+    </div>
+    <div id="K" class="beat" style="background:#0A0A0A"><canvas id="kcv" width="1080" height="1920"></canvas></div>
+    <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
+    <div id="vig"></div>
+  </div>
+</div>
+<!-- Sound cues (tools/hf_scene.py). Times follow the T tables in the module below: change both together. -->
+<script type="application/json" id="sfx">
+{
+  "hook": [
+    {"sound": "boom_deep",   "at": "0.02",         "role": "hit", "trim": -7},
+    {"sound": "tape_rip",    "at": "0.1",          "role": "pop", "trim": -4},
+    {"sound": "marker_long", "at": "0.3*dur/9.3",  "role": "whoosh", "peak": 0, "trim": -4},
+    {"sound": "whoosh_soft", "at": "2.4*dur/9.3",  "role": "whoosh", "trim": -4},
+    {"sound": "pop_confirm", "at": "4.08*dur/9.3", "role": "pop", "trim": -7},
+    {"sound": "marker_short", "at": "6.6*dur/9.3", "role": "whoosh", "peak": 0, "trim": -4},
+    {"sound": "pop_glass",   "at": "6.8*dur/9.3",  "role": "pop", "trim": -4},
+    {"sound": "marker_short", "at": "8.04*dur/9.3", "role": "whoosh", "peak": 0, "len": 0.75, "trim": -2}
+  ],
+  "kola": [
+    {"sound": "paper_rustle", "at": "0.05",        "role": "whoosh", "peak": 0, "trim": -8},
+    {"sound": "whoosh_deep",  "at": "0.5*dur/12",  "role": "whoosh", "trim": -6},
+    {"sound": "marker_short", "at": "3.0*dur/12",  "role": "whoosh", "peak": 0, "trim": -3},
+    {"sound": "tape_rip",     "at": "3.35*dur/12", "role": "pop", "trim": -4},
+    {"sound": "marker_long",  "at": "3.9*dur/12",  "role": "whoosh", "peak": 0, "trim": -6},
+    {"sound": "boom_deep",    "at": "6.9*dur/12",  "role": "hit", "trim": -6},
+    {"sound": "marker_long",  "at": "7.0*dur/12",  "role": "whoosh", "peak": 0, "trim": -6},
+    {"sound": "marker_short", "at": "7.65*dur/12", "role": "whoosh", "peak": 0, "trim": -4},
+    {"sound": "pop_confirm",  "at": "8.1*dur/12",  "role": "pop", "trim": -6}
+  ],
+  "open": [
+    {"sound": "whoosh_deep", "at": "0.6*dur/6.2",  "role": "whoosh", "trim": -4},
+    {"sound": "swell",       "at": "1.0*dur/6.2",  "role": "swell", "trim": -4},
+    {"sound": "pop_glass",   "at": "1.6*dur/6.2",  "role": "pop", "trim": -5},
+    {"sound": "pop_bubbly",  "at": "2.56*dur/6.2", "role": "pop", "trim": -2},
+    {"sound": "whoosh_airy", "at": "3.3*dur/6.2",  "role": "whoosh", "trim": -3},
+    {"sound": "boom_deep",   "at": "5.6*dur/6.2",  "role": "hit", "trim": -11}
+  ],
+  "past": [
+    {"sound": "swish_fast",  "at": "0.05", "role": "whoosh"},
+    {"sound": "whoosh_soft", "at": "(dur-0.45)/2", "role": "whoosh", "trim": -3},
+    {"sound": "pop_bubbly",  "at": "dur-0.45", "role": "pop"}
+  ],
+  "real": [
+    {"sound": "whoosh_deep", "at": "0.05",          "role": "whoosh", "trim": -4},
+    {"sound": "swell",       "at": "0.6*dur/6.97",  "role": "swell", "trim": -3},
+    {"sound": "pop_glass",   "at": "1.75*dur/6.97", "role": "pop", "trim": -3},
+    {"sound": "boom_deep",   "at": "3.3*dur/6.97",  "role": "hit", "trim": -3},
+    {"sound": "count_data",  "at": "3.35*dur/6.97", "role": "tick", "peak": 0, "until": "5.35*dur/6.97", "trim": -3},
+    {"sound": "pop_confirm", "at": "5.35*dur/6.97", "role": "pop"}
+  ],
+  "test": [
+    {"sound": "whoosh_soft",  "at": "0.45*dur/10", "role": "whoosh", "trim": -1},
+    {"sound": "whoosh_airy",  "at": "0.9*dur/10",  "role": "whoosh", "trim": -6},
+    {"sound": "pop_bubbly",   "at": "1.05*dur/10", "role": "pop", "trim": -3},
+    {"sound": "pop_glass",    "at": "1.15*dur/10", "role": "pop", "trim": -4},
+    {"sound": "pop_confirm",  "at": "1.5*dur/10",  "role": "pop", "trim": -2},
+    {"sound": "boom_deep",    "at": "3.4*dur/10",  "role": "hit", "trim": -3},
+    {"sound": "count_data",   "at": "3.45*dur/10", "role": "tick", "peak": 0, "until": "4.6*dur/10", "trim": -2},
+    {"sound": "pop_confirm",  "at": "4.6*dur/10",  "role": "pop"},
+    {"sound": "whoosh_deep",  "at": "6.2*dur/10",  "role": "whoosh", "trim": -4},
+    {"sound": "swell",        "at": "7.95*dur/10", "role": "swell", "trim": -3},
+    {"sound": "pop_glass",    "at": "8.0*dur/10",  "role": "pop", "trim": -2},
+    {"sound": "pop_bubbly",   "at": "9.4*dur/10",  "role": "pop", "trim": -3}
+  ]
+}
+</script>
+<script>
+  window.SCENE = /*__SCENE__*/null;
+  window.__hf = window.__hf || {};
+  window.__hf.buildReady = window.__hf.buildReady || {};
+  window.__hf.buildReady.scene = new Promise((res) => { window.__sceneReady = res; });
+  window.__sceneT = 0;
+  window.addEventListener("hf-seek", (e) => {
+    window.__sceneT = e.detail.time;
+    if (window.__renderAt) window.__renderAt(e.detail.time);
+  });
+</script>
+<script type="module">
+const SC = window.SCENE, DUR = SC.duration, PART = SC.part || "test";
+const DESIGN = { hook: 9.3, open: 6.2, past: 3.0, real: 6.97, kola: 12, test: 10 };
+if (!(PART in DESIGN)) throw new Error(`doc_tunnel: unknown part ${PART}`);
+const k = DUR / DESIGN[PART];
+const $ = (id) => document.getElementById(id);
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const prog = (t, a, b) => clamp01((t - a) / (b - a));
+const ease = (u) => u * u * (3 - 2 * u);
+const easeOut = (u) => 1 - Math.pow(1 - u, 3);
+const easeIn = (u) => u * u * u;
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ---------- the fall (same PREM model as tunnel.html), checked against the sourced trip time ----------
+const R_KM = [0, 1221.5, 3480, 3800, 4500, 5150, 5701, 6151, 6371];
+const G = [0, 4.40, 10.68, 10.37, 10.05, 9.94, 10.00, 9.92, 9.82];
+function gAt(r) { for (let i = 1; i < R_KM.length; i++) if (r <= R_KM[i]) {
+  const f = (r - R_KM[i - 1]) / (R_KM[i] - R_KM[i - 1]); return G[i - 1] + f * (G[i] - G[i - 1]); } return G[G.length - 1]; }
+const DT = 0.25, vs = [], xs = [];
+{ let x = 6371e3, v = 0; while (x > 0) { xs.push(x / 6371e3); vs.push(-v); v -= gAt(x / 1000) * DT; x += v * DT; } xs.push(0); }
+const speeds = [...vs, ...vs.slice().reverse()];          // down to the center, then mirror up the far side
+const TRIP = Math.round(SC.numbers.tunnel_real.si_value);
+if (Math.abs(speeds.length * DT - TRIP) > 60) throw new Error("doc_tunnel: simulation disagrees with tunnel_real");
+const VMAX = Math.max(...speeds);
+const HALF = (xs.length - 1) * DT;
+function fallPos(p) {                 // p 0..1 over the whole trip -> height in Earth radii (+1 top, -1 bottom)
+  const tau = clamp01(p) * 2 * HALF, first = tau <= HALF, s = first ? tau : 2 * HALF - tau;
+  const i = Math.min(xs.length - 2, Math.floor(s / DT)), f = s / DT - i;
+  const x = xs[i] + f * (xs[i + 1] - xs[i]);
+  return first ? x : -x;
+}
+const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+// ---------- static textures, built once ----------
+for (const cv of document.querySelectorAll("canvas.grid")) {
+  const c = cv.getContext("2d"), W = 1200, H = 2040, r = mulberry32(7);
+  c.fillStyle = "#E2621F"; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 26000; i++) { c.fillStyle = `rgba(${r() < .5 ? "90,30,0" : "255,200,150"},${0.05 + r() * 0.07})`;
+    c.fillRect(r() * W, r() * H, 1 + r() * 3, 1 + r() * 3); }                   // paper fibres
+  c.strokeStyle = "rgba(120,40,0,.35)"; c.lineWidth = 2;
+  for (let x = 0; x < W; x += 60) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+  for (let y = 0; y < H; y += 60) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+}
+const grainTiles = Array.from({ length: 6 }, (_, n) => {
+  const c = document.createElement("canvas"); c.width = 540; c.height = 960;
+  const g = c.getContext("2d"), d = g.createImageData(540, 960), r = mulberry32(100 + n);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() - 0.5) * 120; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); return c; });
+const earthImg = new Image(); earthImg.src = "assets/textures/marble_west_1400.jpg";
+const IMG_C = [699, 683], IMG_R = 600;
+const mapImg = new Image(); mapImg.src = "assets/textures/bluemarble_4k.jpg";   // equirectangular, 4096x2048     // the Earth disc inside marble_west_1400.jpg (measured)
+
+// ---------- chart ----------
+const cx = $("chart").getContext("2d"), CW = 940, CH = 760, PL = 70, PR = 40, PT = 290, PB = 90;
+function chart(u, key, title) {                             // u = share of the line drawn
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.clearRect(0, 0, CW, CH);
+  cx.fillStyle = "rgba(255,255,255,0.03)"; cx.fillRect(0, 0, CW, CH);
+  const gx = (i) => PL + (CW - PL - PR) * i / (speeds.length - 1), gy = (v) => CH - PB - (CH - PT - PB) * v / VMAX;
+  cx.strokeStyle = "rgba(255,255,255,0.10)"; cx.lineWidth = 2;
+  for (let j = 0; j <= 4; j++) { const y = PT + (CH - PT - PB) * j / 4; cx.beginPath(); cx.moveTo(PL, y); cx.lineTo(CW - PR, y); cx.stroke(); }
+  cx.textAlign = "left"; cx.fillStyle = "#FFB13B"; cx.font = '400 26px "GM"'; cx.fillText(key, 44, 40);
+  cx.save(); cx.shadowColor = "rgba(255,255,255,.3)"; cx.shadowBlur = 24; cx.fillStyle = "#F4F1EA";
+  cx.font = '800 74px "PF"'; cx.fillText(title, 40, 116); cx.restore();
+  cx.fillStyle = "#B8B0A2"; cx.font = '400 32px "GM"'; cx.textAlign = "center";
+  for (const m of [0, 10, 20, 30]) cx.fillText(`${m} min`, PL + (CW - PL - PR) * (m * 60) / TRIP, CH - PB + 46);
+  cx.textAlign = "right"; cx.fillText(mmss(TRIP), CW - 8, CH - PB + 46); cx.textAlign = "center";
+  const n = Math.max(2, Math.floor(u * speeds.length));
+  for (const [w, a] of [[14, 0.18], [7, 0.4], [4, 1]]) {    // glow passes, then the line
+    cx.strokeStyle = a < 1 ? `rgba(255,140,40,${a})` : "#FFB13B"; cx.lineWidth = w; cx.lineJoin = "round"; cx.beginPath();
+    for (let i = 0; i < n; i += 4) { const X = gx(i), Y = gy(speeds[i]); i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); }
+    cx.stroke();
+  }
+  const i = n - 1; cx.fillStyle = "#FFF2D0"; cx.beginPath(); cx.arc(gx(i), gy(speeds[i]), 9, 0, Math.PI * 2); cx.fill();
+  const peakU = clamp01((u - 0.5) / 0.08);                  // label once the line passes the center
+  if (peakU > 0) {
+    const X = gx(speeds.length / 2), Y = gy(VMAX);
+    cx.globalAlpha = easeOut(peakU); cx.strokeStyle = "#F4F1EA"; cx.lineWidth = 2; cx.setLineDash([6, 8]);
+    cx.beginPath(); cx.moveTo(X, Y - 14); cx.lineTo(X, Y - 70); cx.stroke(); cx.setLineDash([]);
+    cx.fillStyle = "#F4F1EA"; cx.font = '700 30px "GM"'; cx.fillText("FASTEST AT THE CENTER", X, Y - 86);
+    cx.globalAlpha = 1;
+  }
+}
+
+// ---------- marker strokes (hook): hand-drawn wobble, seeded so every frame agrees ----------
+const ha = $("hann").getContext("2d");
+const HC = [417, 433], HR = 380;          // Earth's centre and radius inside the print's photo (836x888, cover crop)
+function wobble(pts, seed, amp) {
+  const r = mulberry32(seed); return pts.map(([x, y], i) => [x + (r() - .5) * amp * (i ? 1 : 0), y + (r() - .5) * amp * (i ? 1 : 0)]); }
+function strokePart(ctx, pts, u, width, color) {    // draw the first share u of a polyline
+  if (u <= 0) return;
+  const len = []; let L = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); len.push(d); L += d; }
+  let left = u * L;
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(...pts[0]);
+  for (let i = 1; i < pts.length && left > 0; i++) {
+    const f = Math.min(1, left / len[i - 1]);
+    ctx.lineTo(pts[i - 1][0] + f * (pts[i][0] - pts[i - 1][0]), pts[i - 1][1] + f * (pts[i][1] - pts[i - 1][1]));
+    left -= len[i - 1];
+  }
+  ctx.stroke();
+}
+const RED = "#E3301E";
+const tunnelPts = wobble(Array.from({ length: 24 }, (_, i) => [HC[0], HC[1] - HR - 40 + (2 * HR + 80) * i / 23]), 11, 5);
+const circlePts = wobble(Array.from({ length: 40 }, (_, i) => { const a = -2.2 + i / 39 * (Math.PI * 2 + 0.5);
+  return [HC[0] + 82 * Math.cos(a), HC[1] + 74 * Math.sin(a)]; }), 23, 6);
+function hook(t) {
+  // the print lands on frame 1 (slap), then a slow push-in while the marker works
+  $("hpaper").style.transform = `scale(${1 + 0.06 * ease(t / DUR)}) rotate(${0.6 * ease(t / DUR)}deg)`;
+  const s = easeOut(prog(t, 0, 0.22 * k));
+  $("hp").style.transform = `scale(${1.05 - 0.05 * s}) rotate(${-2.5 + 1.5 * s}deg)`;
+  ha.setTransform(1, 0, 0, 1, 0, 0); ha.globalAlpha = 1; ha.clearRect(0, 0, 836, 888);
+  ha.save(); ha.shadowColor = "rgba(0,0,0,.35)"; ha.shadowBlur = 6;
+  strokePart(ha, tunnelPts, ease(prog(t, 0.3 * k, 1.6 * k)), 11, RED);              // "a hole through Earth"
+  strokePart(ha, circlePts, ease(prog(t, 6.6 * k, 7.25 * k)), 9, RED);              // "stuck at the center"
+  ha.restore();
+  // the dot: waits at the top, drops to the far side ("...reach the other side")
+  const top = HC[1] - HR - 40, bot = HC[1] + HR + 40;
+  const drop = prog(t, 2.4 * k, 3.6 * k), y = top + (bot - top) * (1 - fallPos(drop)) / 2;
+  if (t > 0.9 * k) {
+    ha.globalAlpha = easeOut(prog(t, 0.9 * k, 1.2 * k));
+    ha.fillStyle = "#FFFFFF"; ha.strokeStyle = RED; ha.lineWidth = 6;
+    ha.beginPath(); ha.arc(HC[0], y, 15, 0, Math.PI * 2); ha.fill(); ha.stroke(); ha.globalAlpha = 1;
+  }
+  const g = easeOut(prog(t, 4.08 * k, 4.32 * k));                                  // "38 minutes"
+  $("h38").style.opacity = g; $("h38").style.transform = `scale(${1.25 - 0.25 * g}) rotate(${-3 * g}deg)`;
+  const st = easeOut(prog(t, 6.8 * k, 7.0 * k));                                   // STUCK HERE?
+  $("hstuck").style.opacity = st; $("hstuck").style.transform = `translateX(${(1 - st) * 30}px) rotate(-3deg)`;
+  // "You wouldn't.": a marker line strikes the label out
+  const sk = ease(prog(t, 8.04 * k, 8.3 * k));
+  $("hstuck").style.backgroundImage = sk > 0
+    ? `linear-gradient(-6deg, transparent calc(50% - 5px), ${RED} calc(50% - 5px), ${RED} calc(50% + 5px), transparent calc(50% + 5px))` : "none";
+  $("hstuck").style.backgroundSize = `${sk * 100}% 100%`; $("hstuck").style.backgroundRepeat = "no-repeat";
+  $("hstuck").style.backgroundColor = "#F4F1EA";
+}
+
+// ---------- the cutaway (open, past) ----------
+const xc = $("xcv").getContext("2d"), EC = [540, 760], ER = 420;
+const LAYERS = [                       // outer radius (share of R), colours inner->outer of the band
+  [1.000, "#5E2410", "#A8441A"],       // mantle
+  [3480 / 6371, "#C9661E", "#E89A35"], // outer core
+  [1221.5 / 6371, "#F5C760", "#FFF0BE"], // inner core
+];
+function photoDisc(a, scale) {
+  xc.save(); xc.globalAlpha = a; xc.beginPath(); xc.arc(EC[0], EC[1], ER, 0, Math.PI * 2); xc.clip();
+  const s = ER * scale / IMG_R;
+  xc.filter = "contrast(1.08) saturate(.85) sepia(.12)";
+  xc.drawImage(earthImg, EC[0] - IMG_C[0] * s, EC[1] - IMG_C[1] * s, 1400 * s, 1400 * s);
+  xc.restore();
+}
+function layers(clipX) {
+  xc.save(); xc.beginPath(); xc.rect(0, 0, clipX, 1920); xc.clip();
+  for (const [r, cIn, cOut] of LAYERS) {
+    const g = xc.createRadialGradient(EC[0], EC[1], 0, EC[0], EC[1], ER * r);
+    g.addColorStop(0.55, cIn); g.addColorStop(1, cOut);
+    xc.fillStyle = g; xc.beginPath(); xc.arc(EC[0], EC[1], ER * r, 0, Math.PI * 2); xc.fill();
+    xc.strokeStyle = "rgba(244,241,234,.55)"; xc.lineWidth = 2; xc.stroke();
+  }
+  xc.fillStyle = "#2A1E17"; xc.beginPath(); xc.arc(EC[0], EC[1], ER, 0, Math.PI * 2);
+  xc.arc(EC[0], EC[1], ER * 0.975, 0, Math.PI * 2, true); xc.fill();                  // crust
+  xc.restore();
+}
+function pill(text, x, y, a, lead, size = 26) {
+  if (a <= 0) return;
+  xc.save(); xc.globalAlpha = a; xc.font = `700 ${size}px "GM"`;
+  const w = xc.measureText(text).width + 32, h = Math.round(size * 1.85);
+  if (lead) { xc.strokeStyle = "rgba(244,241,234,.8)"; xc.lineWidth = 2; xc.beginPath(); xc.moveTo(x, y); xc.lineTo(...lead); xc.stroke(); }
+  xc.fillStyle = "rgba(8,8,8,.85)"; xc.fillRect(x - w / 2, y - h / 2, w, h);
+  xc.fillStyle = "#F4F1EA"; xc.textAlign = "center"; xc.textBaseline = "middle"; xc.fillText(text, x, y + 1);
+  xc.restore();
+}
+function tunnelLine(u) {                   // a dark shaft with glowing gold walls, cut from the top down
+  if (u <= 0) return;
+  const y0 = EC[1] - ER - 50, y1 = EC[1] + ER + 50, y = y0 + (y1 - y0) * u, hw = 20;
+  xc.fillStyle = "#0B0B0D"; xc.fillRect(EC[0] - hw, Math.max(y0, EC[1] - ER), 2 * hw, Math.max(0, Math.min(y, EC[1] + ER) - Math.max(y0, EC[1] - ER)));
+  for (const X of [EC[0] - hw, EC[0] + hw]) for (const [w, a] of [[10, 0.18], [5, 0.4], [2.5, 1]]) {
+    xc.strokeStyle = a < 1 ? `rgba(255,170,60,${a})` : "#FFD27A"; xc.lineWidth = w; xc.lineCap = "round";
+    xc.beginPath(); xc.moveTo(X, y0); xc.lineTo(X, y); xc.stroke();
+  }
+}
+// the tiny astronaut from the 2D version (founder liked it): arms up, white helmet, speed lines that
+// trail behind it and grow with speed (behind = above while falling, below while rising to the far side)
+function person(px, py, s, speed, dir) {
+  xc.save(); xc.translate(px, py); xc.scale(s, s);
+  if (speed > 0.05) {
+    xc.strokeStyle = "rgba(255,244,220,0.7)"; xc.lineWidth = 3; xc.lineCap = "round";
+    const y0 = dir > 0 ? -44 : 42, L = 80 * speed * (dir > 0 ? -1 : 1);
+    for (const dx of [-11, 0, 11]) { xc.beginPath(); xc.moveTo(dx, y0); xc.lineTo(dx, y0 + L); xc.stroke(); }
+  }
+  xc.fillStyle = "#FF5B14"; xc.strokeStyle = "#FF5B14"; xc.lineCap = "round"; xc.lineWidth = 7;
+  xc.beginPath(); xc.moveTo(-6, -8); xc.lineTo(-16, -34); xc.moveTo(6, -8); xc.lineTo(16, -34); xc.stroke();  // arms up
+  xc.beginPath(); xc.roundRect(-9, -12, 18, 30, 8); xc.fill();                                                // body
+  xc.beginPath(); xc.moveTo(-5, 16); xc.lineTo(-8, 36); xc.moveTo(5, 16); xc.lineTo(8, 36); xc.stroke();      // legs
+  xc.fillStyle = "#FFFFFF"; xc.beginPath(); xc.arc(0, -22, 10, 0, Math.PI * 2); xc.fill();                    // helmet
+  xc.fillStyle = "#1A2238"; xc.beginPath(); xc.ellipse(2, -22, 6, 4.5, 0, 0, Math.PI * 2); xc.fill();         // visor
+  xc.restore();
+}
+const yAt = (p) => EC[1] - fallPos(p) * ER;
+function faller(tripAt, t, appear = 1) {  // the astronaut at its place in the trip, speed from its motion
+  const y = yAt(tripAt(t)), dy = (yAt(tripAt(t + 0.02)) - yAt(tripAt(t - 0.02))) / 0.04;   // px per second
+  person(EC[0], y, 1.15 * appear, clamp01(Math.abs(dy) / (0.7 * ER)), Math.sign(dy) || 1);
+}
+function cutaway(t) {
+  xc.setTransform(1, 0, 0, 1, 0, 0); xc.globalAlpha = 1; xc.filter = "none";
+  xc.fillStyle = "#0A0A0A"; xc.fillRect(0, 0, 1080, 1920);
+  const z = PART === "open" ? 1 + 0.04 * ease(t / DUR) : 1.04;            // slow push-in, continued in past
+  xc.translate(EC[0], EC[1]); xc.scale(z, z); xc.translate(-EC[0], -EC[1]);
+  let wipe = 1, labels = 1, line = 1;
+  if (PART === "open") {
+    photoDisc(1, 1.0 + 0.03 * (1 - prog(t, 0, 0.9 * k)));
+    wipe = ease(prog(t, 0.6 * k, 1.2 * k));
+    line = ease(prog(t, 1.0 * k, 1.7 * k));
+    labels = easeOut(prog(t, 1.6 * k, 2.0 * k));
+  }
+  if (wipe > 0) layers(EC[0] - ER - 10 + (2 * ER + 20) * wipe);
+  if (wipe > 0 && wipe < 1) {                      // the cut edge sweeping across
+    const X = EC[0] - ER - 10 + (2 * ER + 20) * wipe;
+    xc.strokeStyle = "rgba(255,240,210,.9)"; xc.lineWidth = 3; xc.beginPath(); xc.moveTo(X, EC[1] - ER - 30); xc.lineTo(X, EC[1] + ER + 30); xc.stroke();
+  }
+  pill("MANTLE", EC[0] - 0.7 * ER, EC[1] - 0.55 * ER, labels);
+  pill("OUTER CORE", EC[0] - 0.38 * ER, EC[1] + 0.42 * ER, labels);
+  pill("INNER CORE", EC[0] + 0.5 * ER, EC[1] + 0.3 * ER, labels, [EC[0] + 0.12 * ER, EC[1] + 0.08 * ER]);
+  tunnelLine(line);
+  if (PART === "open") {
+    const a = 3.3 * k, b = 5.6 * k;                // reaches the centre at b, keeps going until the cut
+    const trip = (tt) => tt < a ? 0 : 0.5 * Math.min((DUR - a) / (b - a), (tt - a) / (b - a));
+    const ap = easeOut(prog(t, a - 0.4 * k, a - 0.1 * k));     // pops in at the top, then drops
+    if (ap > 0) faller(trip, t, ap);
+    const air = easeOut(prog(t, 2.56 * k, 2.8 * k));
+    $("xair").style.opacity = air; $("xair").style.transform = `translateY(${(1 - air) * -24}px) rotate(2deg)`;
+    const fl = prog(t, b - 0.05, b + 0.5 * k);
+    if (fl > 0 && fl < 1) {                        // flash at top speed
+      xc.strokeStyle = `rgba(255,236,190,${1 - fl})`; xc.lineWidth = 6;
+      xc.beginPath(); xc.arc(EC[0], EC[1], 20 + 160 * easeOut(fl), 0, Math.PI * 2); xc.stroke();
+    }
+  } else {                                         // past: from the centre (already fast) to a stop at the far side
+    const end = Math.max(1.0, DUR - 0.45);
+    const trip = (tt) => 0.5 + 0.5 * clamp01(tt / end) + (tt < 0 ? 0.5 * tt / end : 0);
+    faller(trip, t);
+    const lab = easeOut(prog(t, end, end + 0.2));
+    pill("OTHER SIDE", EC[0] + 170, EC[1] + ER + 40, lab, [EC[0] + 24, EC[1] + ER + 10]);
+    $("xair").style.opacity = 0;
+  }
+}
+
+
+// ---------- kola: map zoom, then the hole drawn to scale ----------
+const kc = $("kcv").getContext("2d");
+const N = SC.numbers, KOLA_LL = [30.61, 69.40];            // Kola Superdeep Borehole, lon/lat
+const mapXY = ([lon, lat]) => [(lon + 180) / 360 * 4096, (90 - lat) / 180 * 2048];
+const RADIUS_MI = Math.round(N.kola_depth.si_value / N.kola_share.si_value / 1609.344 / 10) * 10;   // 3,960
+const paperTex = (() => { const c = document.createElement("canvas"); c.width = 540; c.height = 960;
+  const g = c.getContext("2d"), r = mulberry32(5); g.fillStyle = "#808080"; g.fillRect(0, 0, 540, 960);
+  for (let i = 0; i < 14000; i++) { g.fillStyle = `rgba(${r() < .5 ? "40,30,20" : "255,245,225"},${0.08 + r() * 0.1})`;
+    g.fillRect(r() * 540, r() * 960, 1 + r() * 4, 1 + r() * 1.5); } return c; })();
+function camera(t) {                       // log-zoom from a wide view of Europe to the borehole
+  const e = ease(prog(t, 0.3 * k, 3.0 * k)), s0 = 0.95, s1 = 2.6;
+  const s = Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * e) * (1 + 0.03 * prog(t, 3.0 * k, 6.9 * k));
+  const K = mapXY(KOLA_LL), start = [2330, 700];
+  let cx0 = start[0] + (K[0] - start[0]) * e, cy0 = start[1] + (K[1] - start[1]) * e;
+  cy0 = Math.min(2048 - 960 / s, Math.max(960 / s, cy0));   // never show past the map's top or bottom
+  return { s, toScreen: ([x, y]) => [540 + (x - cx0) * s, 960 + (y - cy0) * s], cx0, cy0 };
+}
+function tagBox(ctx, x, y, w, h, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12;
+  ctx.fillStyle = "#F4F1EA"; ctx.fillRect(0, 0, w, h); ctx.shadowColor = "transparent";
+  ctx.fillStyle = "rgba(236,226,196,.85)"; ctx.save(); ctx.translate(-20, -6); ctx.rotate(-0.45); ctx.fillRect(-60, -18, 130, 38); ctx.restore();
+  return ctx;   // caller draws text in tag space, then restores
+}
+function kolaMap(t) {
+  const c = camera(t);
+  kc.setTransform(1, 0, 0, 1, 0, 0); kc.globalAlpha = 1; kc.filter = "none";
+  kc.fillStyle = "#0A0A0A"; kc.fillRect(0, 0, 1080, 1920);
+  kc.filter = "contrast(1.12) saturate(.8) sepia(.18) brightness(.92)";
+  kc.drawImage(mapImg, 540 - c.cx0 * c.s, 960 - c.cy0 * c.s, 4096 * c.s, 2048 * c.s);
+  kc.filter = "none";
+  kc.globalCompositeOperation = "overlay"; kc.globalAlpha = 0.35; kc.drawImage(paperTex, 0, 0, 1080, 1920);
+  kc.globalCompositeOperation = "source-over"; kc.globalAlpha = 1;
+  const lab = easeOut(prog(t, 2.9 * k, 3.3 * k));               // "in Russia"
+  if (lab > 0) {
+    const [kx, ky] = c.toScreen(mapXY(KOLA_LL)), lx = kx + 290, ly = ky + 14;
+    kc.globalAlpha = lab; kc.fillStyle = "#F4F1EA"; kc.font = '700 46px "GM"'; kc.textAlign = "center";
+    kc.shadowColor = "rgba(0,0,0,.8)"; kc.shadowBlur = 14; kc.fillText("R U S S I A", lx, ly); kc.shadowBlur = 0; kc.globalAlpha = 1;
+  }
+  const [px, py] = c.toScreen(mapXY(KOLA_LL));
+  const ring = wobble(Array.from({ length: 36 }, (_, i) => { const a = -1.9 + i / 35 * (Math.PI * 2 + 0.5);
+    return [px + 50 * Math.cos(a), py + 44 * Math.sin(a)]; }), 31, 6);
+  kc.save(); kc.shadowColor = "rgba(0,0,0,.45)"; kc.shadowBlur = 6;
+  strokePart(kc, ring, ease(prog(t, 3.0 * k, 3.35 * k)), 9, RED); kc.restore();
+  if (t > 3.0 * k) { kc.fillStyle = RED; kc.beginPath(); kc.arc(px, py, 7, 0, Math.PI * 2); kc.fill(); }
+  const tg = easeOut(prog(t, 3.35 * k, 3.6 * k));               // the taped tag
+  if (tg > 0) {
+    const w = 600, h = 250, x = Math.min(1080 - 84 - w, Math.max(84, px - 300)), y = py + 100 + (1 - tg) * 40;
+    kc.save(); kc.globalAlpha = tg; tagBox(kc, x, y, w, h, -0.03);
+    kc.fillStyle = "#141414"; kc.font = '700 28px "GM"'; kc.textAlign = "left"; kc.fillText("KOLA SUPERDEEP BOREHOLE", 34, 56);
+    const line = `${N.kola_depth.display} deep`, n = Math.round(line.length * prog(t, 3.9 * k, 4.7 * k));
+    kc.font = '900 84px "PF"'; kc.fillStyle = "#B4231A"; kc.fillText(line.slice(0, n), 30, 150);
+    const yr = easeOut(prog(t, 5.8 * k, 6.05 * k));             // "in 1989"
+    kc.globalAlpha = tg * yr; kc.fillStyle = "#4A453D"; kc.font = '400 28px "GM"';
+    kc.fillText(`${N.kola_depth.metric} · drilling reached it in ${N.year_kola.display}`, 34, 208);
+    kc.restore();
+  }
+}
+function kolaScale(t) {                     // the cutaway, with the hole drawn to scale
+  const f = 360 / 420, z = 1 + 0.04 * prog(t, 6.9 * k, DUR);
+  xc.setTransform(1, 0, 0, 1, 0, 0); xc.globalAlpha = 1; xc.filter = "none";
+  xc.fillStyle = "#0A0A0A"; xc.fillRect(0, 0, 1080, 1920);
+  xc.setTransform(f * z, 0, 0, f * z, 540 - 540 * f * z, 690 - 760 * f * z);   // EC/ER space -> centre (540,690), R 360
+  layers(1e4);
+  const top = EC[1] - ER;
+  xc.save(); xc.setLineDash([18, 14]);
+  strokePart(xc, [[EC[0], top], [EC[0], EC[1]]], ease(prog(t, 7.0 * k, 7.55 * k)), 6, "#F4F1EA"); xc.restore();
+  pill(`${RADIUS_MI.toLocaleString("en-US")} MILES`, EC[0] + 170, EC[1] - 230, easeOut(prog(t, 7.3 * k, 7.6 * k)), null, 40);
+  pill("TO THE CENTER", EC[0] + 170, EC[1] - 160, easeOut(prog(t, 7.3 * k, 7.6 * k)), null, 30);
+  // the hole at true scale: 0.19% of the radius is under a pixel, so it shows as a speck
+  xc.fillStyle = RED; xc.fillRect(EC[0] - 3, top, 6, Math.max(2, ER * N.kola_share.si_value));
+  const ring = wobble(Array.from({ length: 30 }, (_, i) => { const a = -2 + i / 29 * (Math.PI * 2 + 0.5);
+    return [EC[0] + 44 * Math.cos(a), top + 40 * Math.sin(a)]; }), 41, 6);
+  strokePart(xc, ring, ease(prog(t, 7.65 * k, 7.95 * k)), 8, RED);
+  const ar = ease(prog(t, 7.9 * k, 8.1 * k));
+  strokePart(xc, [[EC[0] - 300, top - 130], [EC[0] - 150, top - 90], [EC[0] - 52, top - 20]], ar, 7, RED);
+  if (ar >= 1) strokePart(xc, [[EC[0] - 80, top - 46], [EC[0] - 52, top - 20], [EC[0] - 88, top - 12]], 1, 7, RED);
+  pill(`DEEPEST HOLE: ${N.kola_depth.display.toUpperCase()}`, EC[0] - 170, top - 170, easeOut(prog(t, 7.9 * k, 8.15 * k)), null, 40);
+  xc.setTransform(1, 0, 0, 1, 0, 0);
+  const g = easeOut(prog(t, 8.1 * k, 8.35 * k));               // "0.19%"
+  if (g > 0) {
+    xc.save(); xc.globalAlpha = g; xc.translate(540, 1150); xc.scale(1.25 - 0.25 * g, 1.25 - 0.25 * g);
+    const gr2 = xc.createLinearGradient(0, -130, 0, 10);
+    gr2.addColorStop(0, "#FFE7A3"); gr2.addColorStop(0.45, "#F2B33D"); gr2.addColorStop(1, "#B9761C");
+    xc.shadowColor = "rgba(255,170,50,.4)"; xc.shadowBlur = 30; xc.fillStyle = gr2; xc.textAlign = "center";
+    xc.font = '900 170px "PF"'; xc.fillText(N.kola_share.display, 0, 0); xc.restore();
+  }
+}
+
+// ---------- one frame, from time alone ----------
+const gr = $("grain").getContext("2d");
+function show(beat) { for (const b of ["A", "B", "C", "H", "X", "K"]) $(b).style.display = b === beat ? "block" : "none"; }
+function renderAt(t) {
+  let beat;
+  if (PART === "hook") { beat = "H"; show(beat); hook(t); }
+  else if (PART === "open" || PART === "past") { beat = "X"; show(beat); cutaway(t); }
+  else if (PART === "kola") {
+    if (t < 6.9 * k) { beat = "K"; show(beat); kolaMap(t); }
+    else { beat = "X"; show(beat); $("xair").style.opacity = 0; kolaScale(t); }
+  }
+  else if (PART === "real") {
+    beat = t < 3.3 * k ? "C" : "B"; show(beat);
+    if (beat === "C") {
+      const u = prog(t, 0, 3.3 * k);
+      $("panel").style.transform = `rotateY(${-16 + 6 * ease(u)}deg) rotateX(${8 - 3 * ease(u)}deg) scale(${0.96 + 0.05 * ease(u)})`;
+      chart(ease(prog(t, 0.15 * k, 3.0 * k)), "EARTH'S REAL LAYERS · SIMULATED", "Speed through Earth");
+    } else {
+      const u = prog(t, 3.3 * k, DUR), c = ease(prog(t, 3.35 * k, 5.35 * k));
+      $("big").textContent = mmss(Math.round(TRIP * c));    // lands on the sourced 38:11 as "38" is said
+      $("big").style.transform = `scale(${1.04 + 0.06 * ease(u)})`;
+      $("kick").textContent = "with Earth's real layers";
+      const s = easeOut(prog(t, 3.4 * k, 3.8 * k));
+      $("kick").style.opacity = s;
+      $("sub").textContent = "to fall straight through";
+      const s2 = easeOut(prog(t, 5.35 * k, 5.75 * k));
+      $("sub").style.opacity = s2; $("sub").style.transform = `translateY(${(1 - s2) * 20}px)`;
+    }
+  } else {                                          // test
+    beat = t < 3.4 * k ? "A" : t < 6.2 * k ? "B" : "C"; show(beat);
+    if (beat === "A") {
+      const u = t / (3.4 * k);
+      $("paper").style.transform = `scale(${1 + 0.07 * ease(u)}) rotate(${-1 + 1.5 * ease(u)}deg)`;
+      const p1 = easeOut(prog(t, 0, 0.7 * k)), p2 = easeOut(prog(t, 0.5 * k, 1.2 * k));
+      $("p1").style.transform = `translateY(${(1 - p1) * 1100}px) rotate(${-4 + (1 - p1) * -8}deg)`;
+      $("p2").style.transform = `translateX(${(1 - p2) * 800}px) rotate(${3 + (1 - p2) * 10}deg)`;
+      const tp = easeOut(prog(t, 1.0 * k, 1.3 * k));
+      for (const id of ["t1", "t2", "t3"]) $(id).style.opacity = tp;
+      const tg = easeOut(prog(t, 1.4 * k, 1.8 * k));
+      $("tag").style.opacity = tg; $("tag").style.transform = `translateX(${(1 - tg) * -40}px)`;
+    } else if (beat === "B") {
+      const u = prog(t, 3.4 * k, 6.2 * k), c = ease(prog(t, 3.4 * k, 4.6 * k));
+      $("big").textContent = mmss(Math.round(TRIP * c));
+      $("big").style.transform = `scale(${1.04 + 0.06 * ease(u)})`;
+      $("sub").textContent = "to fall straight through Earth";
+      const s = easeOut(prog(t, 4.3 * k, 4.9 * k));
+      $("sub").style.opacity = s; $("sub").style.transform = `translateY(${(1 - s) * 20}px)`;
+    } else {
+      const u = prog(t, 6.2 * k, DUR);
+      $("panel").style.transform = `rotateY(${-16 + 6 * ease(u)}deg) rotateX(${8 - 3 * ease(u)}deg) scale(${0.96 + 0.05 * ease(u)})`;
+      chart(ease(prog(t, 6.5 * k, 9.4 * k)), "THE FALL, MINUTE BY MINUTE", "Speed on the way down");
+    }
+  }
+  gr.setTransform(1, 0, 0, 1, 0, 0); gr.globalAlpha = 1;
+  gr.drawImage(grainTiles[Math.floor(t * 24) % grainTiles.length], 0, 0);   // grain flickers at 24 fps, like film
+  $("grain").style.opacity = beat === "A" || beat === "H" ? 0.22 : 0.32;
+}
+await Promise.all([...document.images, earthImg, mapImg].map((im) => im.decode()));
+await document.fonts.load('900 300px "PF"'); await document.fonts.load('800 74px "PF"');
+await document.fonts.load('400 26px "GM"'); await document.fonts.load('700 26px "GM"'); await document.fonts.load('900 84px "PF"');
+await document.fonts.ready;
+window.__renderAt = renderAt;
+renderAt(window.__sceneT || 0);
+window.__sceneReady();
+</script>
+</body>
+</html>

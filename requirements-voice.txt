@@ -1,0 +1,4 @@
+# Optional: only if the voice test picks Kokoro (D17).
+# Also needs: brew install espeak-ng
+torch
+kokoro

@@ -1,0 +1,260 @@
+# Shorts batch 7: Earth physics (Shorts-only phase, Nov 2026). Zero-credit batch, and the first
+# 60-90 s test (founder approved 2026-10-30 after the competitor audit): 3-4 beats per Short, an
+# opener that knocks down the obvious answer, numbers on animated cards, a share/argue last line.
+# Short 1: if Earth stopped spinning, you wouldn't fly off; the air would keep going ~1,000 mph.
+# Short 2: a day of ~84 minutes would make you weightless at the equator.
+# Short 3: jump into a hole through Earth and you'd reach the other side in ~38 minutes.
+# Run: .venv/bin/python tools/whatif_calc.py episodes/earth-physics-shorts/episode.yaml
+title: Earth Physics Shorts
+
+assumptions:
+  # --- Earth (all Shorts)
+  eq_radius:
+    value: 6378.137
+    unit: kilometer
+    symbol: R
+    display_unit: mile
+    sig_figs: 3
+    label: Earth's equatorial radius (NASA Earth Fact Sheet)
+    source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+  mean_radius:
+    value: 6371
+    unit: kilometer
+    symbol: R_m
+    display_unit: mile
+    sig_figs: 3
+    label: Earth's mean radius, surface to center (NASA Earth Fact Sheet)
+    source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+  sidereal_day:
+    value: 23.9345
+    unit: hour
+    symbol: T_E
+    display_unit: hour
+    sig_figs: 3
+    label: Time Earth takes to spin once (sidereal rotation period, NASA Earth Fact Sheet)
+    source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+  earth_gm:
+    value: 398600
+    unit: kilometer ** 3 / second ** 2
+    symbol: GM
+    sig_figs: 5
+    label: Earth's mass times the gravitational constant (NASA Earth Fact Sheet, 0.39860 x 10^6 km^3/s^2)
+    source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+  eq_gravity:
+    value: 9.780
+    unit: meter / second ** 2
+    symbol: g
+    sig_figs: 3
+    label: Gravity at the equator (NASA Earth Fact Sheet)
+    source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+
+  # --- Short 1: Earth stops spinning
+  sound_speed:
+    value: 761
+    unit: mph
+    symbol: a
+    sig_figs: 3
+    label: Speed of sound at sea level on a standard 59 F day (NASA Glenn)
+    source: https://www.grc.nasa.gov/www/k-12/BGP/sound.html
+  record_gust:
+    value: 113.2
+    unit: meter / second
+    symbol: v_{gust}
+    display_unit: mph
+    sig_figs: 3
+    label: Highest wind gust ever measured outside a tornado, Barrow Island, Australia, 10 April 1996, Tropical Cyclone Olivia (WMO)
+    source: https://wmo.int/asu-map?map=Wind_028
+
+  nyc_latitude:
+    value: 40.71
+    unit: degree
+    symbol: \phi_{NY}
+    sig_figs: 3
+    label: Latitude of New York City, 40 degrees 42 minutes north
+    source: https://en.wikipedia.org/wiki/New_York_City
+
+  # --- Short 2: spin faster
+  iss_period:
+    value: 90
+    unit: minute
+    symbol: T_{ISS}
+    sig_figs: 2
+    label: Time the space station takes to circle Earth, at about 250 miles up (NASA)
+    source: https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-the-international-space-station-grades-5-8/
+
+  haumea_day:
+    value: 4
+    unit: hour
+    symbol: T_H
+    sig_figs: 1
+    label: Dwarf planet Haumea spins once about every 4 hours, one of the fastest-spinning large objects in the solar system (NASA; papers give 3.9 h)
+    source: https://science.nasa.gov/dwarf-planets/haumea/
+
+  # --- Short 3: a tunnel through Earth
+  tunnel_real:
+    value: 38.18
+    unit: minute
+    symbol: t_{PREM}
+    sig_figs: 2
+    label: Fall time through a straight tunnel along Earth's diameter using Earth's real density layers, 38 min 11 s (Klotz 2015, American Journal of Physics)
+    source: https://arxiv.org/abs/1308.1342
+  kola_depth:
+    value: 12262
+    unit: meter
+    symbol: d_K
+    display_unit: mile
+    sig_figs: 2
+    label: Depth of the Kola Superdeep Borehole, Russia, the deepest hole ever drilled, reached in 1989
+    source: https://en.wikipedia.org/wiki/Kola_Superdeep_Borehole
+  core_temp:
+    value: 6000
+    unit: degC
+    symbol: T_c
+    display_unit: degF
+    sig_figs: 2
+    label: Temperature near Earth's center, plus or minus 500 C (Anzellini et al. 2013, Science, via ESRF press release)
+    source: https://www.eurekalert.org/news-releases/620134
+
+results:
+  equator_speed:
+    formula: 2 * pi * eq_radius / sidereal_day
+    symbol: v_{eq}
+    display_unit: mph
+    sig_figs: 2
+    headline: true
+    title: How fast the ground moves at the equator
+    assumptions:
+      - one full turn of the equator every 23.93 hours
+    crosscheck:
+      value: 465.1
+      unit: meter / second
+      tolerance: 0.01
+      source: "https://pwg.gsfc.nasa.gov/stargaze/Srotfram1.htm (\"0.4651 km/sec = 465.1 meter/sec\"); NASA Imagine: \"just over 1000 miles per hour\""
+  speed_vs_sound:
+    formula: equator_speed / sound_speed
+    symbol: v_{eq} / a
+    sig_figs: 2
+    headline: true
+    title: The equator's speed compared with the speed of sound
+    assumptions:
+      - sound at sea level on a standard day, 761 mph
+    crosscheck:
+      none: "1,040 mph / 761 mph"
+  speed_vs_gust:
+    formula: equator_speed / record_gust
+    symbol: v_{eq} / v_{gust}
+    sig_figs: 1
+    headline: true
+    title: How many times the strongest gust ever recorded outside a tornado
+    assumptions:
+      - record gust 253 mph, Barrow Island, 1996
+    crosscheck:
+      none: "1,040 mph / 253 mph"
+  nyc_wind:
+    formula: equator_speed * cos(nyc_latitude)
+    symbol: v_{eq} \cos\phi_{NY}
+    display_unit: mph
+    sig_figs: 2
+    headline: true
+    title: How fast the ground moves in New York
+    assumptions:
+      - New York at 40.7 degrees north
+    crosscheck:
+      none: "1,040 mph x cos 40.7 deg = 788 mph"
+  spin_lightening:
+    formula: (2 * pi / sidereal_day) ** 2 * eq_radius / eq_gravity
+    symbol: \omega^2 R / g
+    display_unit: percent
+    sig_figs: 2
+    headline: true
+    title: How much lighter Earth's spin makes you at the equator
+    assumptions:
+      - today's spin, one turn in 23.93 hours
+    crosscheck:
+      none: "0.0339 m/s^2 / 9.780 m/s^2; NASA: \"only by about 1/3 of a percent\" (https://pwg.gsfc.nasa.gov/stargaze/Srotfram1.htm)"
+  float_day:
+    formula: 2 * pi * sqrt(eq_radius ** 3 / earth_gm)
+    symbol: T_0
+    display_unit: minute
+    sig_figs: 2
+    headline: true
+    title: Length of a day that would make you weightless at the equator
+    assumptions:
+      - spin fast enough that the equator is in orbit
+      - Earth keeps its shape (a simplification)
+    crosscheck:
+      value: 84.4
+      unit: minute
+      tolerance: 0.01
+      source: "https://en.wikipedia.org/wiki/Schuler_tuning (\"a hypothetical satellite orbiting at the surface of Earth (about 84.4 minutes)\")"
+  spin_factor:
+    formula: sidereal_day / float_day
+    symbol: T_E / T_0
+    sig_figs: 2
+    headline: true
+    title: How many times faster Earth would have to spin
+    assumptions:
+      - one turn every 23.93 hours today, every 84 minutes then
+    crosscheck:
+      none: "1,436 min / 84.5 min"
+  float_speed:
+    formula: 2 * pi * eq_radius / float_day
+    symbol: v_0
+    display_unit: mph
+    sig_figs: 2
+    headline: true
+    title: How fast the ground at the equator would move
+    assumptions:
+      - a day of about 84 minutes
+    crosscheck:
+      none: "same as orbital speed at the surface, sqrt(GM/R) = 7.9 km/s"
+  tunnel_uniform:
+    formula: pi * sqrt(mean_radius ** 3 / earth_gm)
+    symbol: t_U
+    display_unit: minute
+    sig_figs: 2
+    headline: true
+    title: Fall time through Earth if it had the same density all the way through
+    assumptions:
+      - a straight tunnel through the center, with the air pumped out
+      - Earth the same density all the way through
+    crosscheck:
+      value: 42.2
+      unit: minute
+      tolerance: 0.01
+      source: "https://ar5iv.arxiv.org/html/1308.1342 (\"uniform density: 42 minutes 12 seconds\")"
+  tunnel_peak_speed:
+    formula: sqrt(earth_gm / mean_radius)
+    symbol: v_{max}
+    display_unit: mph
+    sig_figs: 2
+    headline: true
+    title: Top speed at the center, if Earth had the same density throughout
+    assumptions:
+      - Earth the same density all the way through, no air
+    crosscheck:
+      value: 8
+      unit: kilometer / second
+      tolerance: 0.02
+      source: "https://ar5iv.arxiv.org/html/1308.1342 (\"The peak velocity at the center of the Earth is near 8 km/s\")"
+  kola_share:
+    formula: kola_depth / mean_radius
+    symbol: d_K / R_m
+    display_unit: percent
+    sig_figs: 2
+    headline: true
+    title: How far the deepest hole ever drilled gets toward Earth's center
+    assumptions:
+      - 12,262 m deep, Earth's mean radius 6,371 km
+    crosscheck:
+      none: "12.262 km / 6,371 km"
+
+literal:
+  year_gust: {value: 1996, kind: year}
+  year_kola: {value: 1989, kind: year}
+  square_rule: {value: 4, kind: plain}   # twice the spin, 4x the outward push (it goes with spin squared)
+
+terms: [DSCOVR, Barrow Island, Australia, Kola, Russia, Haumea]
+
+pronounce:
+  "Haumea": "how-MAY-uh"

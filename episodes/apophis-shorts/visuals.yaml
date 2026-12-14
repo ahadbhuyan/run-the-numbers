@@ -1,0 +1,23 @@
+# Files that fill each visual marker (paths under .tmp/episodes/apophis-shorts/).
+voice: f6d3eba5-2c38-49dc-8fa4-a27b4fb5eb2a   # Epidemic "Mike": same narrator every episode
+music_short: [music/nemesis.mp3]
+
+# short1: what if Apophis didn't miss
+v1: [higgsfield/v1.mp4]
+n1: [footage/PIA24168.jpg, higgsfield/v1.mp4]
+card:impact_speed: [higgsfield/v1.mp4]
+card:impact_energy: [higgsfield/v2.mp4]
+v2: [higgsfield/v2.mp4, footage/iss072e000922.jpg]
+
+# short2: how close it comes
+v3: [higgsfield/v3.mp4]
+card:below_geo: [higgsfield/v3.mp4]
+card:moon_ratio: [higgsfield/v3.mp4]
+v4: [higgsfield/v4.mp4]
+n2: [footage/iss072e000922.jpg]
+
+# short3: Apophis vs the dinosaur killer
+v5: [higgsfield/v5.mp4]
+n3: [footage/PIA03381.jpg, footage/PIA03379.jpg]
+card:energy_ratio: [higgsfield/v6.mp4]
+v6: [higgsfield/v6.mp4, footage/PIA03381.jpg]

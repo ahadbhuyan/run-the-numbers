@@ -1,0 +1,210 @@
+<!doctype html>
+<!--
+  Scene "tunnel2d": the flat 2D version of scenes/tunnel.html (founder 2026-11-08: 3D looked gimmicky,
+  2D should look more premium). Same parts, same physics, drop-in for visuals.yaml:
+    scene:tunnel2d/open  Earth (flat, grid lines) spins and slows to a stop, its layers grow out from the
+                         center, the tunnel line draws, and the dot falls, speeding up to the center; a
+                         single soft ring marks the center at top speed. No numbers.
+    scene:tunnel2d/past  from the center at top speed: past it and slowing up the other side, coming to
+                         rest at the far surface.
+    scene:tunnel2d/real  cross-section already open: MANTLE and CORE labels, then the whole trip with a
+                         clock that lands on episode.yaml tunnel_real (38 min 11 s, Klotz 2015).
+  Motion is simulated from Earth's real gravity at each depth (PREM, Dziewonski & Anderson 1981).
+  Style: calm and flat. Few shapes, thin lines, slow eased motion; no particles, glows or flashes.
+-->
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<style>
+  @font-face { font-family: "BS"; src: url(assets/fonts/BigShoulders-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: "GM"; src: url(assets/fonts/GeistMono-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: "GM"; src: url(assets/fonts/GeistMono-Bold.ttf); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #101114; }
+  #root { position: relative; width: 100%; height: 100%; }
+  #stage { position: absolute; inset: 0; background: #101114; }
+  #cv { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  #clock { position: absolute; left: 0; right: 0; top: 196px; text-align: center; opacity: 0; }
+  #clock .k { font-family: "GM"; font-size: 30px; letter-spacing: .16em; text-transform: uppercase; color: #9A9EA8; }
+  #clock .v { margin-top: 6px; font-family: "GM"; font-weight: 700; font-size: 150px; line-height: 1;
+              letter-spacing: -0.04em; color: #FF5B14; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="scene" data-no-timeline data-start="0" data-duration="__DURATION__" data-width="1080" data-height="1920">
+  <div id="stage" class="clip" data-start="0" data-duration="__DURATION__" data-track-index="0">
+    <canvas id="cv" width="1080" height="1920"></canvas>
+    <div id="clock"><div class="k">Time falling</div><div class="v" id="clockv">00:00</div></div>
+  </div>
+</div>
+<!-- Sound cues (see tools/hf_scene.py). Fewer and softer than the 3D scene: no smash, no boom. -->
+<script type="application/json" id="sfx">
+{
+  "open": [
+    {"sound": "whoosh_soft", "at": "1.6*dur/6.2", "role": "whoosh", "trim": -3},
+    {"sound": "pop_confirm", "at": "3.2*dur/6.2", "role": "pop", "trim": -5},
+    {"sound": "whoosh_airy", "at": "5.75*dur/6.2", "role": "whoosh", "trim": -3}
+  ],
+  "past": [
+    {"sound": "whoosh_soft", "at": "0.05", "role": "whoosh", "trim": -3},
+    {"sound": "pop_bubbly", "at": "dur-0.45", "role": "pop", "trim": -3}
+  ],
+  "real": [
+    {"sound": "pop_confirm", "at": "0.4", "role": "pop", "trim": -5},
+    {"sound": "ticking_fast", "at": "0.9", "role": "tick", "peak": 0, "until": "max(2.5, dur-1)", "trim": -4},
+    {"sound": "pop_glass", "at": "max(2.5, dur-1)", "role": "pop", "trim": -2}
+  ]
+}
+</script>
+<script>
+  window.SCENE = /*__SCENE__*/null;
+  window.__hf = window.__hf || {};
+  window.__hf.buildReady = window.__hf.buildReady || {};
+  window.__hf.buildReady.scene = new Promise((res) => { window.__sceneReady = res; });
+  window.__sceneT = 0;
+  window.addEventListener("hf-seek", (e) => {
+    window.__sceneT = e.detail.time;
+    if (window.__renderAt) window.__renderAt(e.detail.time);
+  });
+</script>
+<script type="module">
+const SC = window.SCENE, DUR = SC.duration, PART = SC.part || "open";
+if (!["open", "past", "real"].includes(PART)) throw new Error(`tunnel2d: unknown part ${PART}`);
+
+// ---------- the fall, simulated once (same model as tunnel.html) ----------
+const R_KM = [0, 1221.5, 3480, 3800, 4500, 5150, 5701, 6151, 6371];      // PREM radius (km)
+const G = [0, 4.40, 10.68, 10.37, 10.05, 9.94, 10.00, 9.92, 9.82];        // gravity there (m/s^2)
+function gAt(rKm) {
+  for (let i = 1; i < R_KM.length; i++) if (rKm <= R_KM[i]) {
+    const f = (rKm - R_KM[i - 1]) / (R_KM[i] - R_KM[i - 1]); return G[i - 1] + f * (G[i] - G[i - 1]);
+  }
+  return G[G.length - 1];
+}
+const RE = 6371e3, DT = 0.25, xs = [];
+{ let x = RE, v = 0; while (x > 0) { xs.push(x / RE); v -= gAt(x / 1000) * DT; x += v * DT; } xs.push(0); }
+const HALF = (xs.length - 1) * DT;
+// check the model against the sourced trip time before drawing anything (38 min 11 s)
+const TRIP_SEC = Math.round(SC.numbers.tunnel_real.si_value);
+if (Math.abs(2 * HALF - TRIP_SEC) > 60) throw new Error(`tunnel2d: model ${2 * HALF}s vs sourced ${TRIP_SEC}s`);
+function fallPos(p) {                 // p 0..1 over the whole trip -> height in Earth radii (+1 top, -1 bottom)
+  const tau = Math.min(1, Math.max(0, p)) * 2 * HALF;
+  const first = tau <= HALF, s = first ? tau : 2 * HALF - tau;
+  const i = Math.min(xs.length - 2, Math.floor(s / DT)), f = s / DT - i;
+  const x = xs[i] + f * (xs[i + 1] - xs[i]);
+  return first ? x : -x;
+}
+
+// ---------- timing, scaled to the segment ----------
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const k = DUR / 6.2;
+const T = PART === "open"
+  ? { spinStop: 1.5 * k, layers: [1.6 * k, 2.6 * k], tun: [2.6 * k, 3.2 * k], appear: [3.2 * k, 3.45 * k],
+      fall: [3.45 * k, 5.75 * k], fallFrom: 0, fallTo: 0.5, overrun: true, ring: 5.75 * k,
+      labMantle: null, labCore: null, clock: null }
+  : PART === "past"
+  ? { spinStop: 0, layers: null, tun: null, appear: null, fall: [0, Math.max(1.0, DUR - 0.45)],
+      fallFrom: 0.5, fallTo: 1.0, before: true, ring: null, labMantle: null, labCore: null, clock: null }
+  : { spinStop: 0, layers: null, tun: null, appear: [0.5, 0.8], fall: [0.9, Math.max(2.5, DUR - 1.0)],
+      fallFrom: 0, fallTo: 1.0, ring: null, labMantle: 0.1, labCore: 0.4, clock: [0.4, 0.8] };
+function tripAt(t) {
+  const [a, b] = T.fall, u = (t - a) / (b - a);
+  const lo = T.before ? -1 : 0, hi = T.overrun ? (DUR - a) / (b - a) : 1;
+  return clamp01(T.fallFrom + (T.fallTo - T.fallFrom) * Math.min(hi, Math.max(lo, u)));
+}
+const prog = (t, ab) => (ab ? clamp01((t - ab[0]) / (ab[1] - ab[0])) : 1);
+const ease = (u) => u * u * (3 - 2 * u);
+const easeOut = (u) => 1 - Math.pow(1 - u, 3);
+
+// ---------- drawing ----------
+const W = 1080, H = 1920, CX = 540, CY = 760, R = 360;   // all inside y 200-1240, clear of captions
+const C = { ink: "#101114", paper: "#F6F5F1", grey: "#9A9EA8", orange: "#FF5B14",
+            sea: "#1B2C44", grid: "#3C5878", mantle: "#2A2421", outer: "#5A3220", inner: "#8A4A26" };
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const clock = document.getElementById("clock"), clockv = document.getElementById("clockv");
+const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const circle = (r, fill) => { x.beginPath(); x.arc(CX, CY, r, 0, Math.PI * 2); x.fillStyle = fill; x.fill(); };
+
+function globe(ang, alpha) {           // flat orthographic grid: latitudes still, meridians turning
+  if (alpha <= 0) return;
+  x.save(); x.globalAlpha = alpha;
+  circle(R, C.sea);
+  x.beginPath(); x.arc(CX, CY, R, 0, Math.PI * 2); x.clip();
+  x.strokeStyle = C.grid; x.lineWidth = 2;
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const y = CY - R * Math.sin(lat * Math.PI / 180), w = R * Math.cos(lat * Math.PI / 180);
+    x.beginPath(); x.moveTo(CX - w, y); x.lineTo(CX + w, y); x.stroke();
+  }
+  for (let i = 0; i < 12; i++) {
+    const L = ang + i * Math.PI / 6;
+    if (Math.cos(L) <= 0) continue;                    // front half only
+    x.beginPath(); x.ellipse(CX, CY, Math.abs(R * Math.sin(L)), R, 0, -Math.PI / 2, Math.PI / 2, Math.sin(L) < 0);
+    x.stroke();
+  }
+  x.restore();
+}
+
+function section(u) {                  // layers grow out from the center, true radii
+  if (u <= 0) return;
+  const a = ease(u);
+  circle(R * a, C.mantle);
+  circle(R * (3480 / 6371) * ease(clamp01(u * 1.25)), C.outer);
+  circle(R * (1221.5 / 6371) * ease(clamp01(u * 1.6)), C.inner);
+  x.save(); x.globalAlpha = 0.35 * a; x.strokeStyle = C.paper; x.lineWidth = 2;
+  x.beginPath(); x.arc(CX, CY, R, 0, Math.PI * 2); x.stroke(); x.restore();
+}
+
+function label(text, lx, ly, ax, ay, u) {   // label with a thin leader line to the part it names
+  if (u <= 0) return;
+  const e = easeOut(u);
+  x.save(); x.globalAlpha = e;
+  x.strokeStyle = C.grey; x.lineWidth = 2;
+  x.beginPath(); x.moveTo(lx + 8, ly); x.lineTo(lx + 8 + (ax - lx - 8) * e, ly + (ay - ly) * e); x.stroke();
+  x.fillStyle = C.paper; x.beginPath(); x.arc(ax, ay, 5 * e, 0, Math.PI * 2); x.fill();
+  x.font = '700 44px "BS"'; x.textAlign = "right"; x.textBaseline = "middle";
+  x.fillText(text.toUpperCase(), lx, ly + (1 - e) * 10);
+  x.restore();
+}
+
+const SPIN0 = 1.35;
+function renderAt(t) {
+  x.fillStyle = C.ink; x.fillRect(0, 0, W, H);
+  const ts = Math.min(t, T.spinStop);
+  const ang = -(T.spinStop ? SPIN0 * (T.spinStop * ts - ts * ts / 2) / T.spinStop : 0);  // slows to a stop
+  const lu = prog(t, T.layers);
+  globe(ang, 1 - ease(clamp01(lu * 1.4)));
+  section(T.layers ? lu : 1);
+
+  const tu = ease(prog(t, T.tun));                      // tunnel line draws from the north pole down
+  if (tu > 0) {
+    x.save(); x.strokeStyle = C.paper; x.globalAlpha = 0.5; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(CX, CY - R); x.lineTo(CX, CY - R + 2 * R * tu); x.stroke(); x.restore();
+  }
+
+  label("Mantle", 300, 520, CX - 0.55 * R, CY - 0.55 * R, T.labMantle == null ? 0 : clamp01((t - T.labMantle) / 0.4));
+  label("Core", 300, 1010, CX - 0.30 * R, CY + 0.30 * R, T.labCore == null ? 0 : clamp01((t - T.labCore) / 0.4));
+
+  const pf = tripAt(t), appear = easeOut(prog(t, T.appear)), y = CY - R * fallPos(pf);
+  if (appear > 0 && T.fall) {
+    x.save(); x.strokeStyle = C.orange; x.globalAlpha = 0.7; x.lineWidth = 4;   // path travelled so far
+    x.beginPath(); x.moveTo(CX, CY - R); x.lineTo(CX, pf <= 0.5 ? y : CY); x.stroke();
+    if (pf > 0.5) { x.beginPath(); x.moveTo(CX, CY); x.lineTo(CX, y); x.stroke(); }
+    x.restore();
+    x.fillStyle = C.orange; x.beginPath(); x.arc(CX, y, 16 * appear, 0, Math.PI * 2); x.fill();
+  }
+  if (T.ring != null && t >= T.ring) {                 // one soft ring at the center: top speed
+    const u = clamp01((t - T.ring) / Math.max(0.3, DUR - T.ring));
+    x.save(); x.strokeStyle = C.orange; x.lineWidth = 3; x.globalAlpha = 0.8 * (1 - u);
+    x.beginPath(); x.arc(CX, CY, 20 + 110 * easeOut(u), 0, Math.PI * 2); x.stroke(); x.restore();
+  }
+  clock.style.opacity = T.clock ? easeOut(prog(t, T.clock)).toFixed(3) : "0";
+  clockv.textContent = mmss(Math.round(pf * TRIP_SEC));
+}
+await document.fonts.load('700 44px "BS"');
+await document.fonts.ready;
+window.__renderAt = renderAt;
+renderAt(window.__sceneT || 0);
+window.__sceneReady();
+</script>
+</body>
+</html>

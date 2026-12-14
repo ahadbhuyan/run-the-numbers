@@ -1,0 +1,37 @@
+# Files that fill each visual marker (paths under .tmp/episodes/earth-physics-shorts/).
+# Zero-credit batch 7 (60-90 s test): real NASA footage opens every Short. epic_spin_day.mp4 is a
+# time-lapse of one day of DSCOVR EPIC images; cut_* come from cuts.yaml; cut_reuse_rift is a
+# Higgsfield clip paid for in batch 4, used mid-Short only (Short 3's description keeps the AI line).
+voice: f6d3eba5-2c38-49dc-8fa4-a27b4fb5eb2a   # Epidemic "Mike": same narrator every episode
+card_style: animated
+music_short1: [music/77_cycles.mp3]
+music_short2: [music/fragment.mp3]
+music_short3: [music/vestige.mp3]
+
+# short1: Earth stops spinning
+# Fast openings (founder 2026-10-31: "not fast-paced initially"): a new shot every ~2 s, on the phrases
+n1: [footage/epic_spin_day.mp4@2.0, footage/cut_limb.mp4@1.6, footage/cut_eye.mp4@2.0, footage/cut_ocean.mp4@2.4, footage/GSFC_20171208_Archive_e001386.jpg]
+card:equator_speed: [footage/cut_curve.mp4]
+n2: [footage/cut_ocean.mp4, footage/cut_curve.mp4]
+card:speed_vs_gust: [footage/cut_erin.mp4]
+n3: [footage/cut_eye.mp4]
+n4: [footage/cut_marble_east.jpg, footage/cut_marble_na.jpg]
+
+# short2: spin fast enough to float
+n5: [footage/cut_limb.mp4@2.2, footage/epic_spin_day.mp4@2.6, footage/cut_curve.mp4@2.2, footage/cut_station.mp4]
+n6: [footage/cut_marble_east.jpg]
+card:spin_lightening: [footage/cut_curve.mp4]
+card:float_day: [footage/cut_ocean.mp4]
+card:float_speed: [footage/cut_limb.mp4]
+n7: [footage/cut_station.mp4, footage/cut_limb.mp4]
+
+# short3: a hole through Earth
+# Doc-collage test (2026-11-08): render with --card-style doc. Before: n8 = footage/cut_marble_na.jpg,
+# n9/cards = scene:tunnel/open, tunnel/past@3.0, tunnel/real (3D, scenes/tunnel.html).
+n8: [scene:doc_tunnel/hook]       # NASA print on paper, marker line through Earth, "38 min", STUCK HERE? struck out
+n9: [scene:doc_tunnel/open]       # photo cut away into layers, tunnel line, AIR PUMPED OUT, fall to the center
+card:tunnel_peak_speed: [scene:doc_tunnel/past@3.0, footage/cut_station.mp4]   # past the center to the far side, then the station
+card:tunnel_uniform: [scene:doc_tunnel/real]   # speed chart, then gold 38:11 on "38"
+r1: [footage/cut_reuse_rift.mp4]
+card:kola_share: [footage/cut_marble_na.jpg]   # used before the 2026-11-08 Johnny Harris test (short3.md marker was [Card: kola_share])
+n10: [scene:doc_tunnel/kola@12.0, footage/cut_marble_na.jpg]   # map zoom to the Kola borehole, then drawn to scale, gold 0.19%

@@ -1,0 +1,163 @@
+{
+ "boom_deep": {
+  "bytes": 31641,
+  "duration": 2.8,
+  "momentary_max": -7.6,
+  "peak": 0.132,
+  "true_peak": -1.1
+ },
+ "braam": {
+  "bytes": 174694,
+  "duration": 8.415,
+  "momentary_max": -16.6,
+  "peak": 0.847,
+  "true_peak": -9.5
+ },
+ "count_data": {
+  "bytes": 197091,
+  "duration": 7.258,
+  "momentary_max": -27.1,
+  "peak": 0.075,
+  "true_peak": -13.5
+ },
+ "fireball_roar": {
+  "bytes": 128356,
+  "duration": 4.142,
+  "momentary_max": -11.8,
+  "peak": 3.109,
+  "true_peak": -2.1
+ },
+ "hit_low": {
+  "bytes": 44403,
+  "duration": 3.499,
+  "momentary_max": -20.7,
+  "peak": 0.225,
+  "true_peak": -3
+ },
+ "marker_long": {
+  "bytes": 98055,
+  "duration": 2.765,
+  "momentary_max": -21.1,
+  "peak": 0.077,
+  "true_peak": -3
+ },
+ "marker_short": {
+  "bytes": 59550,
+  "duration": 1.79,
+  "momentary_max": -18.9,
+  "peak": 0.442,
+  "true_peak": -3
+ },
+ "paper_rustle": {
+  "bytes": 129044,
+  "duration": 3.686,
+  "momentary_max": -28.5,
+  "peak": 1.826,
+  "true_peak": -13.7
+ },
+ "pop_bubbly": {
+  "bytes": 7575,
+  "duration": 0.197,
+  "momentary_max": -29.8,
+  "peak": 0.035,
+  "true_peak": -15.9
+ },
+ "pop_confirm": {
+  "bytes": 9710,
+  "duration": 0.636,
+  "momentary_max": -31.4,
+  "peak": 0.003,
+  "true_peak": -16.1
+ },
+ "pop_glass": {
+  "bytes": 5156,
+  "duration": 0.663,
+  "momentary_max": -33.0,
+  "peak": 0.599,
+  "true_peak": -10.9
+ },
+ "riser_trailer": {
+  "bytes": 203862,
+  "duration": 7.75,
+  "momentary_max": -11.0,
+  "peak": 3.996,
+  "true_peak": -1.6
+ },
+ "stone_smash": {
+  "bytes": 236096,
+  "duration": 10.8,
+  "momentary_max": -14.7,
+  "peak": 2.625,
+  "true_peak": 0
+ },
+ "suck_short": {
+  "bytes": 22159,
+  "duration": 0.878,
+  "momentary_max": -19.2,
+  "peak": 0.503,
+  "true_peak": -0.4
+ },
+ "swell": {
+  "bytes": 97804,
+  "duration": 4.041,
+  "momentary_max": -6.5,
+  "peak": 1.681,
+  "true_peak": -0.5
+ },
+ "swish_fast": {
+  "bytes": 39295,
+  "duration": 0.992,
+  "momentary_max": -15.4,
+  "peak": 0.511,
+  "true_peak": -6.9
+ },
+ "tape_rip": {
+  "bytes": 22087,
+  "duration": 0.54,
+  "momentary_max": -13.0,
+  "peak": 0.201,
+  "true_peak": -0.4
+ },
+ "ticking_fast": {
+  "bytes": 725170,
+  "duration": 29.711,
+  "momentary_max": -27.9,
+  "peak": 6.247,
+  "true_peak": -6.9
+ },
+ "underwater_blast": {
+  "bytes": 129990,
+  "duration": 6.939,
+  "momentary_max": -12.0,
+  "peak": 0.353,
+  "true_peak": -3
+ },
+ "wave_rumble": {
+  "bytes": 6005793,
+  "duration": 199.715,
+  "momentary_max": -10.5,
+  "peak": 90.743,
+  "true_peak": 0
+ },
+ "whoosh_airy": {
+  "bytes": 60067,
+  "duration": 3.52,
+  "momentary_max": -12.3,
+  "peak": 1.417,
+  "true_peak": -1
+ },
+ "whoosh_deep": {
+  "bytes": 62570,
+  "duration": 2.437,
+  "momentary_max": -8.0,
+  "peak": 0.917,
+  "true_peak": -0.1
+ },
+ "whoosh_soft": {
+  "bytes": 68537,
+  "duration": 3.425,
+  "momentary_max": -20.6,
+  "peak": 0.643,
+  "true_peak": -11
+ }
+}

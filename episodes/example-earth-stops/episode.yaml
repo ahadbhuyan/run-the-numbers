@@ -1,0 +1,55 @@
+# Example episode: "What if Earth stopped spinning?"
+# Every assumption needs a value, a unit and a source URL you have opened yourself.
+# Run: .venv/bin/python tools/whatif_calc.py episodes/example-earth-stops/episode.yaml
+title: What if Earth stopped spinning?
+
+assumptions:
+  earth_radius:
+    value: 6378.137
+    unit: km
+    symbol: R
+    label: Earth's equatorial radius (NASA Earth Fact Sheet)
+    source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+  sidereal_day:
+    value: 23.9345
+    unit: hour
+    symbol: T
+    sig_figs: 4
+    label: Earth's sidereal rotation period (NASA Earth Fact Sheet)
+    source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+  chicago_latitude:
+    value: 41.88
+    unit: degree
+    symbol: \phi
+    label: Latitude of Chicago
+    source: https://en.wikipedia.org/wiki/Chicago
+
+results:
+  equator_speed:
+    formula: 2 * pi * earth_radius / sidereal_day
+    symbol: v
+    headline: true
+    title: How fast the ground at the equator moves
+    assumptions:
+      - Earth is a perfect sphere
+      - one full turn per sidereal day
+    crosscheck:
+      value: 1000
+      unit: mph
+      source: https://www.scientificamerican.com/article/how-fast-is-the-earth-mov/
+  chicago_speed:
+    formula: equator_speed * cos(chicago_latitude)
+    symbol: v_{C}
+    headline: true
+    title: How fast Chicago moves
+    assumptions:
+      - Earth is a perfect sphere
+      - speed shrinks with the cosine of latitude
+    crosscheck:
+      none: no published figure for Chicago; cross-checked through equator_speed
+
+literal:
+  apollo_year: {value: 1969, kind: year}
+
+terms:
+  - Apollo 11

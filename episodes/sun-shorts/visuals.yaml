@@ -1,0 +1,28 @@
+# Files that fill each visual marker (paths under .tmp/episodes/sun-shorts/).
+# Batch 16, zero-credit, documentary style + trailer touches (braam on the first frame, riser into the big
+# number, a short suck before a silence beat, a low hit as the gold number lands). Our own scenes
+# (scenes/doc_sun.html) around real NASA images (SDO flare SVS 14589, Parker launch NHQ201808120017).
+voice: f6d3eba5-2c38-49dc-8fa4-a27b4fb5eb2a   # Epidemic "Mike": same narrator every episode
+card_style: doc
+card_hold: 5
+
+# short1: the May 2024 sunspot group
+music_short1: [music/out_there.mp3]
+n1: [scene:doc_sun/sflash]     # the SDO flare print, flare circled (payoff first)
+n2: [scene:doc_sun/searths]    # 16 Earths in a row across the sunspot group
+n3: [scene:doc_sun/sstorm]     # the plasma blast crossing to Earth, gold travel time
+n4: [scene:doc_sun/saurora]    # the G5 storm, auroras far south
+
+# short2: the 1859 Carrington storm
+music_short2: [music/last_frontier.mp3]
+n5: [scene:doc_sun/c1859]      # 1859 tag, telegraph paper catching fire
+n6: [scene:doc_sun/ccarr]      # Carrington's sketch tag, the white-light flare
+n7: [scene:doc_sun/ctrip]      # Sun to Earth in 17.6 hours, gold speed
+n8: [scene:doc_sun/csparks]    # telegraph strip sparks, nearly 2 trillion dollars today
+
+# short3: Parker Solar Probe
+music_short3: [music/the_right_stuff.mp3]
+n9: [scene:doc_sun/plaunch]    # the 2018 launch print, rocket circled, FASTEST EVER
+n10: [scene:doc_sun/plap]      # 430,000 mph, one lap of Earth in 3.5 minutes
+n11: [scene:doc_sun/pfield]    # 3.8 million miles, the football field, about 4 yards
+n12: [scene:doc_sun/pshield]   # heat shield 1,800 F, room temperature behind it

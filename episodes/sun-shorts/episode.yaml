@@ -1,0 +1,133 @@
+# Shorts batch 16: our Sun, as NASA filmed it (Shorts-only phase, Dec 2026). Zero-credit.
+# Documentary style (default) + trailer touches (founder idea 2026-12-08): payoff cold open with a hit,
+# a riser into the big number, a short silence beat, a low hit as the gold number lands. Calm 4-6 s cuts.
+# Sources checked 2026-12-08 by the sourcing agent (.tmp/research/sourcing/batch16_sun.md; quotes in the labels).
+# Run: .venv/bin/python tools/whatif_calc.py episodes/sun-shorts/episode.yaml
+title: Sun Shorts
+
+assumptions:
+  earth_diam:
+    value: 7926
+    unit: mile
+    symbol: D_E
+    sig_figs: 4
+    label: Earth's equatorial diameter (NASA, "equatorial diameter of 7,926 miles (12,756 kilometers)")
+    source: https://science.nasa.gov/earth/facts/
+  moon_dist:
+    value: 238855
+    unit: mile
+    symbol: d_M
+    sig_figs: 3
+    label: Average distance to the Moon (NASA, "an average of 238,855 miles (384,400 kilometers) away")
+    source: https://science.nasa.gov/moon/facts/
+  sun_dist:
+    value: 93.0e+6
+    unit: mile
+    symbol: d_S
+    sig_figs: 2
+    label: Earth's distance from the Sun (NASA, "about 93 million miles (150 million kilometers) from Earth")
+    source: https://science.nasa.gov/sun/facts/
+
+  # --- Short 1: the May 2024 sunspot group (AR 13664)
+  ar_ratio:
+    value: 16
+    unit: dimensionless
+    symbol: k
+    sig_figs: 2
+    label: Width of sunspot region 3664 in Earth diameters (NOAA SWPC, May 9, 2024, "which is 16 times the diameter of Earth")
+    source: https://www.spaceweather.gov/news/swpc-issues-its-first-g4-watch-2005
+
+  # --- Short 2: the Carrington Event, 1859
+  carr_hours:
+    value: 17.6
+    unit: hour
+    symbol: t
+    sig_figs: 3
+    label: How long the 1859 blast took to reach Earth ("17.6 hours to make the 150x10^6 km (93x10^6 mi) journey", Wikipedia citing Odenwald and Green 2008, Scientific American)
+    source: https://en.wikipedia.org/wiki/Carrington_Event
+
+  # --- Short 3: Parker Solar Probe, Dec 24, 2024
+  psp_speed:
+    value: 430000
+    unit: mph
+    symbol: v
+    sig_figs: 2
+    label: Parker Solar Probe's top speed (NASA, "430,000 miles per hour", "faster than any human-made object has ever moved", Dec 24, 2024)
+    source: https://science.nasa.gov/science-research/heliophysics/nasas-parker-solar-probe-makes-history-with-closest-pass-to-sun/
+  psp_close:
+    value: 3.8e+6
+    unit: mile
+    symbol: d_P
+    sig_figs: 2
+    label: Parker's closest distance (NASA, "flying just 3.8 million miles above the surface of the Sun")
+    source: https://science.nasa.gov/science-research/heliophysics/nasas-parker-solar-probe-makes-history-with-closest-pass-to-sun/
+
+results:
+  ar_width:
+    formula: ar_ratio * earth_diam
+    symbol: k D_E
+    display_unit: mile
+    sig_figs: 3
+    title: How wide the sunspot region was
+    assumptions:
+      - 16 times Earth's 7,926-mile diameter (NOAA)
+    crosscheck:
+      none: "16 x 7,926 mi = 126,816 mi"
+  ar_vs_moon:
+    formula: ar_width / moon_dist
+    symbol: k D_E / d_M
+    sig_figs: 2
+    headline: true
+    title: The sunspot region's width as a share of the way to the Moon
+    assumptions:
+      - the region about 127,000 miles wide, the Moon about 238,855 miles away
+    crosscheck:
+      none: "126,816 / 238,855 = 0.53"
+  carr_speed:
+    formula: sun_dist / carr_hours
+    symbol: d_S / t
+    display_unit: mph
+    sig_figs: 2
+    headline: true
+    title: The 1859 blast's average speed from the Sun to Earth
+    assumptions:
+      - 93 million miles in about 17.6 hours, averaged over the trip
+    crosscheck:
+      none: "93,000,000 mi / 17.6 h = 5.28 million mph"
+  psp_lap:
+    formula: pi * earth_diam / psp_speed
+    symbol: pi D_E / v
+    display_unit: minute
+    sig_figs: 2
+    headline: true
+    title: How long Parker would take to go once around Earth's equator at top speed
+    assumptions:
+      - Earth's equator about 24,900 miles around (pi x 7,926 miles)
+      - 430,000 mph, held the whole way
+    crosscheck:
+      none: "24,900 mi / 430,000 mph = 0.0579 h = 3.47 min"
+  psp_yards:
+    formula: psp_close / sun_dist * 100
+    symbol: 100 d_P / d_S
+    sig_figs: 1
+    title: Parker's closest pass on a football-field scale, Sun on one goal line and Earth on the other
+    assumptions:
+      - 3.8 million of 93 million miles, on a 100-yard field (goal line to goal line)
+    crosscheck:
+      none: "3.8 / 93 x 100 yd = 4.1 yd"
+
+literal:
+  ar_year: {value: 2024, kind: year}           # SDO image 2024-05-11 01:17 UT (SVS 14589); NOAA 16x on May 9, 2024
+  g_since: {value: 2003, kind: year}           # NASA: "hasn't been seen since 2003"
+  carr_year: {value: 1859, kind: year}         # NASA Sun facts: "observed the Sept. 1, 1859, solar flare"
+  carr_cost: {value: 2, kind: count}           # NOAA NESDIS: "has the potential to cost nearly $2 trillion"
+  psp_year: {value: 2024, kind: year}          # NASA: closest pass Dec 24, 2024
+  psp_shield: {value: 1800, kind: count}       # NASA: heat shield "expected to warm to 1,800 degrees Fahrenheit" (built for 2,600 F)
+
+terms: [NASA, NOAA, trillion, "May 11th", Solar Dynamics Observatory, Richard Carrington, "September 1st", Panama, Parker Solar Probe, "December 24th", G5]
+
+pronounce:
+  "May 11th": "May eleventh"
+  "September 1st": "September first"
+  "December 24th": "December twenty-fourth"
+  "G5": "G five"

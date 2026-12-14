@@ -1,0 +1,24 @@
+# Secrets
+.env
+credentials.json
+token.json
+
+# Temporary / intermediate files
+.tmp/*
+!.tmp/.gitkeep
+
+# Finished videos, copied from .tmp/episodes/*/out/ for browsing
+videos/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store
+
+# Node / HyperFrames
+node_modules/
+.hyperframes/

@@ -1,0 +1,37 @@
+# Files that fill each visual marker in the scripts (paths under .tmp/episodes/asteroid-yr4-moon/).
+# A segment longer than its first file moves on to the next one; stills get a slow zoom.
+voice: f6d3eba5-2c38-49dc-8fa4-a27b4fb5eb2a   # Epidemic "Mike": American, warm, confident
+music: [music/keplers_hope.mp3, music/radar_focus.mp3]
+music_short: [music/trace.mp3]
+
+# long video
+s1: [higgsfield/s1.mp4, higgsfield/s2.mp4]
+n1: [footage/PIA14734.jpg, footage/PIA17255.jpg, footage/PIA24037.jpg, higgsfield/s1.mp4, footage/PIA22970.jpg]
+n2: [footage/PIA19379.jpg, footage/PIA23195.jpg]
+x3: [higgsfield/x3.mp4, footage/PIA22970.jpg]
+card:yr4_mass: [higgsfield/s1.mp4]
+n3: [footage/as11-44-6549.jpg, footage/as11-37-5445.jpg]
+s2: [higgsfield/s2.mp4, footage/as15-82-11082.jpg]
+card:impact_energy: [higgsfield/s2.mp4]
+x4: [higgsfield/x4.mp4, footage/iss071e439624.jpg]
+s3: [higgsfield/s3.mp4, footage/KSC-20240819-PH-JBS01_0009.jpg]
+s4: [higgsfield/s4.mp4, footage/as10-32-4845.jpg]
+n4: [footage/as15-82-11082.jpg, footage/as15-97-13168.jpg]
+s5: [higgsfield/s5.mp4, footage/PIA00342.jpg]
+card:ejecta_to_earth: [higgsfield/s5.mp4]
+s6: [higgsfield/s6.mp4, footage/STS052-23-022.jpg]
+x1: [higgsfield/x1.mp4, footage/iss071e439624.jpg]
+s7: [higgsfield/s7.mp4, footage/STS052-23-022.jpg]
+card:earth_impact_energy: [higgsfield/s7.mp4]
+s8: [higgsfield/s8.mp4, footage/STS059-50-003.jpg, footage/iss071e439624.jpg]
+n5: [footage/PIA22970.jpg, footage/PIA19379.jpg]
+x2: [higgsfield/x2.mp4, footage/PIA24565.jpg, higgsfield/s1.mp4]
+n6: [higgsfield/x3.mp4, footage/art002e016281.jpg]
+card:miss_in_moon_widths: [footage/art002e015228.jpg]
+s9: [higgsfield/s9.mp4, footage/art002e015228.jpg, footage/PIA16956.jpg, footage/PIA00342.jpg]
+
+# Shorts
+v1: [higgsfield/v1.mp4, higgsfield/s1.mp4]
+v2: higgsfield/v2.mp4
+v3: higgsfield/v3.mp4
+v4: higgsfield/v4.mp4

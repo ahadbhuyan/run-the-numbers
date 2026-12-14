@@ -1,0 +1,237 @@
+# Shorts batch 1: asteroid Apophis (Shorts-only phase, Oct 2026)
+# Angle: Apophis WILL miss (NASA: no risk for at least 100 years). It passes ~32,000 km from
+# Earth's surface on 13 April 2029. What if it didn't, how close is it really, and how does it
+# compare with the dinosaur killer?
+# Run: .venv/bin/python tools/whatif_calc.py episodes/apophis-shorts/episode.yaml
+title: Asteroid Apophis Shorts
+
+assumptions:
+  apophis_diameter:
+    value: 340
+    unit: meter
+    symbol: D
+    display_unit: foot
+    sig_figs: 2
+    label: Width of Apophis (NASA)
+    source: https://www.nasa.gov/solar-system/nasa-asteroid-sampling-mission-renamed-osiris-apex-for-new-journey/
+  apophis_density:
+    value: 2600
+    unit: kilogram / meter ** 3
+    symbol: \rho
+    label: Assumed bulk density of a stony asteroid like Apophis (Wikipedia infobox, assumed value)
+    source: https://en.wikipedia.org/wiki/99942_Apophis
+  approach_speed:
+    value: 6.0
+    unit: kilometer / second
+    symbol: v_\infty
+    display_unit: mph
+    sig_figs: 2
+    label: Apophis's speed relative to Earth as it approaches, before Earth's pull (Wikipedia, JPL data)
+    source: https://en.wikipedia.org/wiki/99942_Apophis
+  escape_speed:
+    value: 11.186
+    unit: kilometer / second
+    symbol: v_{esc}
+    display_unit: mph
+    label: Earth's escape speed, the speed anything gains falling in from far away (NASA Earth Fact Sheet)
+    source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+  hiroshima_yield:
+    value: 15
+    unit: kiloton_TNT
+    display_unit: kiloton_TNT
+    symbol: E_H
+    sig_figs: 2
+    label: Yield of the Hiroshima bomb (US DOE / OSTI Manhattan Project history)
+    source: https://www.osti.gov/opennet/manhattan-project-history/Events/1945/hiroshima.htm
+  empire_state_roof:
+    value: 381
+    unit: meter
+    symbol: H_{ESB}
+    display_unit: foot
+    label: Roof height of the Empire State Building (Wikipedia)
+    source: https://en.wikipedia.org/wiki/Empire_State_Building
+
+  flyby_altitude:
+    value: 32000
+    unit: kilometer
+    symbol: h
+    display_unit: mile
+    sig_figs: 3
+    label: How close Apophis passes to Earth's surface on 13 April 2029 (NASA)
+    source: https://science.nasa.gov/solar-system/asteroids/apophis/
+  geo_altitude:
+    value: 35786
+    unit: kilometer
+    symbol: h_{GEO}
+    display_unit: mile
+    sig_figs: 3
+    label: Height of the geostationary ring of TV and weather satellites (Wikipedia; NASA gives about 36,000 km)
+    source: https://en.wikipedia.org/wiki/Geostationary_orbit
+  flyby_center_distance:
+    value: 38015
+    unit: kilometer
+    symbol: r
+    display_unit: mile
+    label: Closest approach measured from Earth's center (JPL, via Wikipedia)
+    source: https://en.wikipedia.org/wiki/99942_Apophis
+  earth_moon_distance:
+    value: 384400
+    unit: kilometer
+    symbol: L
+    display_unit: mile
+    label: Average Earth to Moon distance (NASA Moon Fact Sheet)
+    source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html
+  flyby_speed:
+    value: 7.4
+    unit: kilometer / second
+    symbol: v_{max}
+    display_unit: mph
+    sig_figs: 2
+    label: Apophis's speed relative to Earth at closest approach (Wikipedia, JPL data)
+    source: https://en.wikipedia.org/wiki/99942_Apophis
+  people_who_see:
+    value: 2000000000
+    unit: dimensionless
+    sig_figs: 1
+    label: People who can see Apophis with the naked eye, clear dark skies (ESA)
+    source: https://www.esa.int/Space_Safety/Ramses_ESA_s_mission_to_asteroid_Apophis
+
+  chicxulub_diameter:
+    value: 10
+    unit: kilometer
+    symbol: D_C
+    display_unit: mile
+    sig_figs: 1
+    label: Width of the asteroid that killed the dinosaurs (Wikipedia)
+    source: https://en.wikipedia.org/wiki/Chicxulub_impactor
+  chicxulub_speed:
+    value: 20
+    unit: kilometer / second
+    symbol: v_C
+    display_unit: mph
+    sig_figs: 2
+    label: Impact speed of the dinosaur killer, 2021 estimate (Wikipedia)
+    source: https://en.wikipedia.org/wiki/Chicxulub_impactor
+
+results:
+  apophis_mass:
+    formula: apophis_density * 4 / 3 * pi * (apophis_diameter / 2) ** 3
+    symbol: m
+    display_unit: short_ton
+    sig_figs: 2
+    headline: true
+    title: How much Apophis weighs
+    assumptions:
+      - a sphere 340 m wide
+      - stony rock at 2,600 kg per cubic meter
+    crosscheck:
+      value: 61000000000
+      unit: kilogram
+      tolerance: 0.25
+      source: https://en.wikipedia.org/wiki/99942_Apophis
+  impact_speed:
+    formula: sqrt(approach_speed ** 2 + escape_speed ** 2)
+    symbol: v
+    display_unit: mph
+    sig_figs: 2
+    headline: true
+    title: How fast Apophis would hit
+    assumptions:
+      - Earth's gravity adds the escape speed as it falls in
+      - air drag ignored for a rock this big
+    crosscheck:
+      none: energy cross-check below covers it (Sentry's 1,200 Mt implies about 12.6 km/s)
+  impact_energy:
+    formula: 0.5 * apophis_mass * impact_speed ** 2
+    symbol: E
+    display_unit: megaton_TNT
+    sig_figs: 2
+    headline: true
+    title: Energy if Apophis hit Earth
+    assumptions:
+      - all of its motion turns into heat, light and shock
+      - sphere 340 m wide, 2,600 kg per cubic meter
+    crosscheck:
+      value: 1200
+      unit: megaton_TNT
+      source: https://en.wikipedia.org/wiki/99942_Apophis
+  hiroshima_multiple:
+    formula: impact_energy / hiroshima_yield
+    symbol: N_H
+    sig_figs: 2
+    title: The impact in Hiroshima bombs
+    assumptions:
+      - Hiroshima bomb at 15 kilotons
+    crosscheck:
+      none: a ratio of two sourced numbers
+  vs_empire_state:
+    formula: apophis_diameter / empire_state_roof
+    symbol: k
+    sig_figs: 2
+    title: Apophis width versus Empire State Building height
+    crosscheck:
+      none: a ratio of two sourced numbers
+
+  below_geo:
+    formula: geo_altitude - flyby_altitude
+    symbol: \Delta h
+    display_unit: mile
+    sig_figs: 3
+    headline: true
+    title: How far inside the satellite ring Apophis passes
+    assumptions:
+      - geostationary ring at 35,786 km up
+      - Apophis 32,000 km up at closest approach
+    crosscheck:
+      none: a difference of two sourced numbers
+  moon_ratio:
+    formula: earth_moon_distance / flyby_center_distance
+    symbol: n
+    sig_figs: 2
+    headline: true
+    title: How much closer than the Moon
+    assumptions:
+      - both measured from Earth's center
+      - the Moon's average distance
+    crosscheck:
+      none: a ratio of two sourced numbers
+
+  size_ratio:
+    formula: chicxulub_diameter / apophis_diameter
+    symbol: k_D
+    sig_figs: 2
+    title: How much wider the dinosaur killer was
+    crosscheck:
+      none: a ratio of two sourced numbers
+  chicxulub_energy:
+    formula: 0.5 * apophis_density * 4 / 3 * pi * (chicxulub_diameter / 2) ** 3 * chicxulub_speed ** 2
+    symbol: E_C
+    display_unit: megaton_TNT
+    sig_figs: 2
+    title: Energy of the dinosaur killer
+    assumptions:
+      - sphere 10 km wide at the same 2,600 kg per cubic meter
+      - impact speed 20 km/s
+    crosscheck:
+      none: "Wikipedia gives a literature range of about 10^23 to 10^25 J; ours is 2.7 x 10^23 J, inside it"
+  energy_ratio:
+    formula: chicxulub_energy / impact_energy
+    symbol: R
+    sig_figs: 2
+    headline: true
+    title: Dinosaur killer versus Apophis
+    assumptions:
+      - same rock density for both
+      - dinosaur killer 10 km wide at 20 km/s, Apophis 340 m at its Earth impact speed
+    crosscheck:
+      none: a ratio of two computed numbers
+
+literal:
+  year_flyby: {value: 2029, kind: year}
+  years_safe: {value: 100, kind: count}
+  rarity_low: {value: 5000, kind: count}
+  rarity_high: {value: 10000, kind: count}
+
+terms: []
+
+pronounce: {}

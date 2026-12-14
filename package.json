@@ -1,0 +1,10 @@
+{
+  "name": "run-the-numbers",
+  "private": true,
+  "description": "Node tools for the channel pipeline: HyperFrames (animated cards) and a local GSAP. Run npm install once.",
+  "devDependencies": {
+    "gsap": "3.14.2",
+    "hyperframes": "0.8.210",
+    "three": "0.186.0"
+  }
+}

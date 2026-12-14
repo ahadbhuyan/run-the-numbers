@@ -1,0 +1,304 @@
+<!doctype html>
+<!--
+  Scene "tunnel": a fall through a straight tunnel along Earth's diameter, for short3.
+  Rendered by tools/hf_scene.py at the exact length of its segment. Parts (visuals.yaml):
+    scene:tunnel/open  Earth spins and stops, the front half lifts off, the tunnel draws, and the
+                       faller speeds up to the center; it flashes there at top speed. No numbers.
+    scene:tunnel/past  (after the top-speed card) from the center at top speed: shoots past it and
+                       slows all the way up the other side, coming to rest at the far surface.
+    scene:tunnel/real  the cutaway already open: MANTLE and CORE labels, then the whole trip with a
+                       clock that lands on episode.yaml tunnel_real (38 min 11 s, Klotz 2015).
+  The motion is simulated from Earth's real gravity at each depth (PREM, Dziewonski & Anderson 1981):
+  speeds up all the way to the center, then slows climbing out. That model gives 38.2 min end to end.
+-->
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<style>
+  @font-face { font-family: "BS"; src: url(assets/fonts/BigShoulders-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: "GM"; src: url(assets/fonts/GeistMono-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: "GM"; src: url(assets/fonts/GeistMono-Bold.ttf); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #101114; }
+  #root { position: relative; width: 100%; height: 100%; }
+  #stage { position: absolute; inset: 0; background: #101114; }
+  #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  #clock { position: absolute; left: 0; right: 0; top: 196px; text-align: center; opacity: 0; }
+  #clock .k { font-family: "GM"; font-size: 30px; letter-spacing: .16em; text-transform: uppercase; color: #9A9EA8; }
+  #clock .v { margin-top: 6px; font-family: "GM"; font-weight: 700; font-size: 150px; line-height: 1;
+              letter-spacing: -0.04em; color: #FF5B14; font-variant-numeric: tabular-nums; }
+  .lab { position: absolute; left: 0; top: 0; font-family: "BS"; font-weight: 700; font-size: 40px;
+         letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; opacity: 0; }
+  #lab-mantle { color: #F6F5F1; text-shadow: 0 2px 10px rgba(0,0,0,.55); }
+  #lab-core { color: #101114; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="scene" data-no-timeline data-start="0" data-duration="__DURATION__" data-width="1080" data-height="1920">
+  <div id="stage" class="clip" data-start="0" data-duration="__DURATION__" data-track-index="0">
+    <canvas id="gl" width="1080" height="1920"></canvas>
+    <div id="lab-mantle" class="lab">Mantle</div>
+    <div id="lab-core" class="lab">Core</div>
+    <div id="clock"><div class="k">Time falling</div><div class="v" id="clockv">00:00</div></div>
+  </div>
+</div>
+<!-- Sound cues for tools/hf_scene.py (files in tools/sfx/, levels by role in tools/sfx.py).
+     "at" and "until" are seconds and may use dur (the scene length), + - * / and min/max. They follow
+     T in the module below: change both together. The sound's measured peak lands one frame after "at";
+     "peak" overrides it (seconds into the file); from/len trim the file; trim = dB on top of the role. -->
+<script type="application/json" id="sfx">
+{
+  "open": [
+    {"sound": "stone_smash", "at": "1.3*dur/6.2", "role": "hit", "from": 0.35, "len": 1.4, "peak": 0.5},
+    {"sound": "whoosh_deep", "at": "1.85*dur/6.2", "role": "whoosh", "trim": -4},
+    {"sound": "swell", "at": "3.0*dur/6.2", "role": "swell"},
+    {"sound": "pop_confirm", "at": "3.0*dur/6.2", "role": "pop", "trim": -4},
+    {"sound": "whoosh_airy", "at": "5.75*dur/6.2", "role": "whoosh"}
+  ],
+  "past": [
+    {"sound": "swish_fast", "at": "0.05", "role": "whoosh"},
+    {"sound": "whoosh_soft", "at": "(dur-0.45)/2", "role": "whoosh", "trim": -3},
+    {"sound": "pop_bubbly", "at": "dur-0.45", "role": "pop"}
+  ],
+  "real": [
+    {"sound": "pop_bubbly", "at": "0.1", "role": "pop", "trim": -4},
+    {"sound": "pop_confirm", "at": "0.4", "role": "pop", "trim": -4},
+    {"sound": "ticking_fast", "at": "0.9", "role": "tick", "peak": 0, "until": "max(2.5, dur-1)"},
+    {"sound": "whoosh_airy", "at": "(0.9+max(2.5, dur-1))/2", "role": "whoosh", "trim": -3},
+    {"sound": "boom_deep", "at": "max(2.5, dur-1)", "role": "hit"}
+  ]
+}
+</script>
+<script>
+  window.SCENE = /*__SCENE__*/null;
+  // Registered before the module loads: HyperFrames waits on buildReady, and a seek that arrives
+  // early is kept and drawn once the scene exists.
+  window.__hf = window.__hf || {};
+  window.__hf.buildReady = window.__hf.buildReady || {};
+  window.__hf.buildReady.scene = new Promise((res) => { window.__sceneReady = res; });
+  window.__sceneT = 0;
+  window.addEventListener("hf-seek", (e) => {
+    window.__sceneT = e.detail.time;
+    if (window.__renderAt) window.__renderAt(e.detail.time);
+  });
+</script>
+<script type="importmap">
+{ "imports": { "three": "./assets/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from "three";
+
+const SC = window.SCENE, DUR = SC.duration, PART = SC.part || "open";
+if (!["open", "past", "real"].includes(PART)) throw new Error(`tunnel: unknown part ${PART}`);
+
+// ---------- the fall, simulated once ----------
+const R_KM = [0, 1221.5, 3480, 3800, 4500, 5150, 5701, 6151, 6371];      // PREM radius (km)
+const G = [0, 4.40, 10.68, 10.37, 10.05, 9.94, 10.00, 9.92, 9.82];        // gravity there (m/s^2)
+function gAt(rKm) {
+  for (let i = 1; i < R_KM.length; i++) if (rKm <= R_KM[i]) {
+    const f = (rKm - R_KM[i - 1]) / (R_KM[i] - R_KM[i - 1]); return G[i - 1] + f * (G[i] - G[i - 1]);
+  }
+  return G[G.length - 1];
+}
+const R = 6371e3, DT = 0.25, xs = [];
+{ let x = R, v = 0; while (x > 0) { xs.push(x / R); v -= gAt(x / 1000) * DT; x += v * DT; } xs.push(0); }
+const HALF = (xs.length - 1) * DT;
+function fallPos(p) {                 // p 0..1 over the whole trip -> height in Earth radii (+1 top, -1 bottom)
+  const tau = Math.min(1, Math.max(0, p)) * 2 * HALF;
+  const first = tau <= HALF, s = first ? tau : 2 * HALF - tau;
+  const i = Math.min(xs.length - 2, Math.floor(s / DT)), f = s / DT - i;
+  const x = xs[i] + f * (xs[i + 1] - xs[i]);
+  return first ? x : -x;
+}
+const TRIP_SEC = Math.round(SC.numbers.tunnel_real.si_value);    // seconds, from episode.yaml
+
+// ---------- timing (video seconds), scaled to the segment ----------
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const k = DUR / 6.2;
+// fall: [start, reaches fallTo]; fallFrom/fallTo = share of the whole trip (0 top, 0.5 center, 1 far side).
+// open: reaches the center at 5.75k (just after "...the whole way down"), keeps going past it at the same
+// pace while a flash marks top speed, so the scene ends on a moment, not mid-motion.
+const T = PART === "open"
+  ? { dolly: [0, 3.0 * k], spinStop: 1.5 * k, open: [1.3 * k, 2.4 * k], yaw: [1.8 * k, 3.0 * k],
+      tun: [2.4 * k, 3.0 * k], appear: [3.0 * k, 3.25 * k], fall: [3.3 * k, 5.75 * k], fallFrom: 0, fallTo: 0.5,
+      overrun: true, flare: 5.75 * k, labMantle: null, labCore: null, clock: null }
+  : PART === "past"
+  ? { dolly: null, spinStop: 0, open: null, yaw: null, tun: null,
+      appear: null, fall: [0, Math.max(1.0, DUR - 0.45)], fallFrom: 0.5, fallTo: 1.0, before: true,
+      flare: null, labMantle: null, labCore: null, clock: null }
+  : { dolly: null, spinStop: 0, open: null, yaw: null, tun: null,
+      appear: [0.5, 0.8], fall: [0.9, Math.max(2.5, DUR - 1.0)], fallFrom: 0, fallTo: 1.0,
+      flare: null, labMantle: 0.1, labCore: 0.4, clock: [0.4, 0.8] };
+// trip progress at video time t. "overrun" keeps going past fallTo after the fall window (open);
+// "before" extends backwards before it, so the trail already streams behind a faller that starts fast (past)
+function tripAt(t) {
+  const [a, b] = T.fall, u = (t - a) / (b - a);
+  const lo = T.before ? -1 : 0, hi = T.overrun ? (DUR - a) / (b - a) : 1;
+  return clamp01(T.fallFrom + (T.fallTo - T.fallFrom) * Math.min(hi, Math.max(lo, u)));
+}
+const prog = (t, ab) => (ab ? clamp01((t - ab[0]) / (ab[1] - ab[0])) : 1);
+const easeInOut = (u) => u * u * (3 - 2 * u);
+const easeOut = (u) => 1 - Math.pow(1 - u, 3);
+
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rnd = mulberry32(20261030);
+
+// ---------- renderer, scene, camera ----------
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true,
+                                            preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.localClippingEnabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101114);
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+// Earth (radius 1) about 360 px across the radius, centered near y 800: clear of the captions (y 1300+)
+const LOOK_Y = -0.444;
+
+{ // stars
+  const n = 420, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    pos[i * 3] = (rnd() - 0.5) * 30; pos[i * 3 + 1] = (rnd() - 0.5) * 50; pos[i * 3 + 2] = -12 - rnd() * 8;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9A9EA8, size: 2, sizeAttenuation: false,
+    transparent: true, opacity: 0.55 })));
+}
+const key = new THREE.DirectionalLight(0xfff1e0, 2.6); key.position.set(-3, 2, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0x9fc3ff, 1.4); rim.position.set(4, 1, -4); scene.add(rim);
+scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+
+// Earth: two clipped copies of one sphere, so the front half can lift away
+const tex = await new THREE.TextureLoader().loadAsync("assets/textures/bluemarble_4k.jpg");
+tex.colorSpace = THREE.SRGBColorSpace;
+tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+const sphere = new THREE.SphereGeometry(1, 128, 96);
+const backPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+const frontPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+const backMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0, clippingPlanes: [backPlane] });
+const frontMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0, transparent: true,
+                                                  side: THREE.DoubleSide, clippingPlanes: [frontPlane] });
+const back = new THREE.Mesh(sphere, backMat);
+const lid = new THREE.Group();
+const front = new THREE.Mesh(sphere, frontMat);
+lid.add(front);
+scene.add(back, lid);
+
+// cross-section at true scale: inner core 1,221 km, outer core 3,480 km, Earth 6,371 km
+function sectionTexture() {
+  const S = 2048, c = document.createElement("canvas"); c.width = c.height = S;
+  const x = c.getContext("2d"), m = S / 2;
+  const ring = (r, stops) => {
+    const g = x.createRadialGradient(m, m, 0, m, m, r * m);
+    for (const [o, col] of stops) g.addColorStop(o, col);
+    x.fillStyle = g; x.beginPath(); x.arc(m, m, r * m, 0, Math.PI * 2); x.fill();
+  };
+  ring(1.0, [[0.0, "#C9461E"], [0.55, "#C9461E"], [0.8, "#A9361A"], [1.0, "#7E2614"]]);       // mantle
+  ring(3480 / 6371, [[0.0, "#FFB25A"], [0.4, "#FFA347"], [1.0, "#F47A2C"]]);                // outer core
+  ring(1221.5 / 6371, [[0.0, "#FFF6DC"], [1.0, "#FFE3A0"]]);                                 // inner core
+  x.strokeStyle = "#5A4A3E"; x.lineWidth = 0.006 * m;                                          // crust, to scale
+  x.beginPath(); x.arc(m, m, (1 - 0.003) * m, 0, Math.PI * 2); x.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const disc = new THREE.Mesh(new THREE.CircleGeometry(0.999, 256),
+                            new THREE.MeshBasicMaterial({ map: sectionTexture(), toneMapped: false }));
+scene.add(disc);
+
+const tunnel = new THREE.Mesh(new THREE.PlaneGeometry(0.04, 2), new THREE.MeshBasicMaterial({ color: 0x0c0c0e, toneMapped: false }));
+tunnel.position.z = 0.002;
+scene.add(tunnel);
+const tunEdgeMat = new THREE.MeshBasicMaterial({ color: 0xFFD9B0, toneMapped: false, transparent: true, opacity: 0.55 });
+const edges = [-1, 1].map((s) => { const e = new THREE.Mesh(new THREE.PlaneGeometry(0.004, 2), tunEdgeMat);
+  e.position.set(s * 0.022, 0, 0.003); scene.add(e); return e; });
+
+function glowTexture() {
+  const S = 256, c = document.createElement("canvas"); c.width = c.height = S;
+  const x = c.getContext("2d"), g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.18, "rgba(255,235,210,0.95)");
+  g.addColorStop(0.45, "rgba(255,91,20,0.45)"); g.addColorStop(1, "rgba(255,91,20,0)");
+  x.fillStyle = g; x.fillRect(0, 0, S, S);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const glowTex = glowTexture();
+const sprite = () => new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending,
+  depthWrite: false, depthTest: false, toneMapped: false, transparent: true }));
+const faller = sprite(); faller.position.z = 0.01; faller.renderOrder = 3; scene.add(faller);
+const flare = sprite(); flare.position.set(0, 0, 0.012); flare.renderOrder = 4; flare.visible = false; scene.add(flare);
+const TRAIL = 22;
+const trail = Array.from({ length: TRAIL }, () => { const s = sprite(); s.position.z = 0.008; s.renderOrder = 2; scene.add(s); return s; });
+
+// ---------- DOM overlays ----------
+const labMantle = document.getElementById("lab-mantle"), labCore = document.getElementById("lab-core");
+const clock = document.getElementById("clock"), clockv = document.getElementById("clockv");
+const v3 = new THREE.Vector3();
+function place(el, x, y, op) {
+  v3.set(x, y, 0).project(camera);
+  const px = (v3.x * 0.5 + 0.5) * W, py = (-v3.y * 0.5 + 0.5) * H, u = easeOut(op);
+  el.style.opacity = u.toFixed(3);
+  el.style.filter = `blur(${((1 - u) * 8).toFixed(2)}px)`;
+  el.style.transform = `translate(${(px - el.offsetWidth / 2).toFixed(1)}px, ${(py - el.offsetHeight / 2 + (1 - u) * 16).toFixed(1)}px)`;
+}
+const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const at = (t, start, len = 0.35) => (start == null ? 0 : clamp01((t - start) / len));
+
+// ---------- one frame, from time alone ----------
+const SPIN0 = 1.35, SPIN_END = -1.1;   // rad/s at the start; the final angle puts the Atlantic in front
+function renderAt(t) {
+  const D = 11.6 - 1.65 * easeInOut(prog(t, T.dolly));
+  const yaw = 0.52 * easeInOut(prog(t, T.yaw));       // swing aside so the shell shows round the cut face
+  camera.position.set(D * Math.sin(yaw), LOOK_Y, D * Math.cos(yaw)); camera.lookAt(0, LOOK_Y, 0);
+  camera.updateMatrixWorld();
+
+  const ts = Math.min(t, T.spinStop);                  // constant deceleration to a stop
+  const ang = SPIN_END - (T.spinStop ? SPIN0 * (T.spinStop - ts) ** 2 / (2 * T.spinStop) : 0);
+  back.rotation.y = ang; front.rotation.y = ang;
+  const o = easeInOut(prog(t, T.open));
+  lid.position.set(-1.7 * o, 0.25 * o, 1.6 * o);
+  lid.rotation.set(0, -1.0 * o, 0);
+  lid.visible = o < 1;
+  frontMat.opacity = T.open ? 1 - prog(t, [T.open[0] + 0.35 * k, T.open[1]]) : 0;
+  lid.updateMatrixWorld(true);
+  frontPlane.set(new THREE.Vector3(0, 0, 1), 0).applyMatrix4(lid.matrixWorld);
+  disc.visible = !T.open || t >= T.open[0];
+
+  const tu = easeInOut(prog(t, T.tun));                // tunnel draws from the north pole down
+  for (const m of [tunnel, ...edges]) { m.visible = tu > 0; m.scale.y = Math.max(1e-4, tu); m.position.y = 1 - tu; }
+
+  place(labMantle, -0.6, 0.6, at(t, T.labMantle));
+  place(labCore, -0.27, -0.27, at(t, T.labCore));
+
+  const pf = tripAt(t);
+  const appear = easeOut(prog(t, T.appear));
+  faller.visible = appear > 0;
+  faller.position.y = fallPos(pf);
+  faller.scale.setScalar(0.26 * appear);                // one size the whole time
+  for (let i = 0; i < TRAIL; i++) {
+    const p2 = tripAt(t - (i + 1) * 0.022), s = trail[i], q = 1 - (i + 1) / (TRAIL + 1);
+    // fade a trail glow as it closes on the faller, so a slow faller doesn't pile up into a bigger blob
+    const y2 = fallPos(p2), gap = clamp01(Math.abs(faller.position.y - y2) / 0.08);
+    s.visible = pf > 0 && gap > 0.001;
+    s.position.y = y2;
+    s.scale.setScalar(0.17 * q); s.material.opacity = 0.6 * q * gap;
+  }
+  if (T.flare != null) {                               // flash at the center as the faller passes at top speed
+    const up = easeOut(prog(t, [T.flare - 0.06, T.flare + 0.16])), f = up * (1 - 0.45 * prog(t, [T.flare + 0.16, DUR]));
+    flare.visible = f > 0.001;
+    flare.scale.setScalar(0.3 + 0.95 * easeOut(prog(t, [T.flare - 0.06, DUR])));
+    flare.material.opacity = f;
+  }
+  clock.style.opacity = T.clock ? easeOut(prog(t, T.clock)).toFixed(3) : "0";
+  clockv.textContent = mmss(Math.round(pf * TRIP_SEC));
+
+  renderer.render(scene, camera);
+}
+await document.fonts.ready;
+window.__renderAt = renderAt;
+renderAt(window.__sceneT || 0);
+window.__sceneReady();
+</script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+# Episode 1: "The asteroid that almost hit the Moon"
+# Angle: 2024 YR4 WON'T hit the Moon (ruled out by Webb, announced 5 Mar 2026).
+# The what-if: what would have happened if it had?
+# Main source for the impact physics: Wiegert et al. 2025, ApJ Letters (arXiv 2506.11217).
+# Run: .venv/bin/python tools/whatif_calc.py episodes/asteroid-yr4-moon/episode.yaml
+title: What if asteroid 2024 YR4 had hit the Moon?
+
+assumptions:
+  yr4_diameter:
+    value: 60
+    unit: meter
+    symbol: D
+    display_unit: foot
+    label: Diameter of 2024 YR4 measured by JWST (ESA, 2026)
+    source: https://www.esa.int/Space_Safety/Planetary_Defence/Asteroid_2024_YR4_will_not_impact_the_Moon
+  yr4_density:
+    value: 3000
+    unit: kilogram / meter ** 3
+    symbol: \rho
+    label: Assumed bulk density of a rocky asteroid (Wiegert et al. 2025)
+    source: https://arxiv.org/abs/2506.11217
+  impact_speed:
+    value: 13
+    unit: kilometer / second
+    symbol: v
+    display_unit: mph
+    label: Speed it would have hit the Moon at (Wiegert et al. 2025)
+    source: https://arxiv.org/abs/2506.11217
+  crater_diameter:
+    value: 1
+    unit: kilometer
+    symbol: D_c
+    display_unit: foot
+    sig_figs: 2
+    label: Expected crater width, between 0.7 and 1.4 km depending on the ground (Wiegert et al. 2025)
+    source: https://arxiv.org/abs/2506.11217
+  ejecta_escaping:
+    value: 100000000
+    unit: kilogram
+    symbol: m_{ej}
+    display_unit: short_ton
+    sig_figs: 2
+    label: Upper estimate of Moon rock thrown faster than lunar escape speed (Wiegert et al. 2025)
+    source: https://arxiv.org/abs/2506.11217
+  earth_fraction:
+    value: 10
+    unit: percent
+    display_unit: percent
+    symbol: f
+    sig_figs: 2
+    label: Share of escaping debris reaching Earth within days, for the worst impact sites (Wiegert et al. 2025)
+    source: https://arxiv.org/abs/2506.11217
+  first_arrival:
+    value: 3
+    unit: day
+    symbol: t
+    sig_figs: 1
+    label: When the first debris would reach Earth, worst impact site (Wiegert et al. 2025)
+    source: https://arxiv.org/abs/2506.11217
+  miss_distance:
+    value: 20000
+    unit: kilometer
+    symbol: d
+    display_unit: mile
+    label: How far it will actually pass from the Moon, at least (ESA, 2026)
+    source: https://www.esa.int/Space_Safety/Planetary_Defence/Asteroid_2024_YR4_will_not_impact_the_Moon
+  moon_diameter:
+    value: 3474.8
+    unit: kilometer
+    symbol: D_M
+    display_unit: mile
+    label: Moon's diameter (NASA Moon Fact Sheet)
+    source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html
+  earth_moon_distance:
+    value: 384400
+    unit: kilometer
+    symbol: L
+    display_unit: mile
+    label: Average Earth to Moon distance (NASA Moon Fact Sheet)
+    source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html
+  hiroshima_yield:
+    value: 15
+    unit: kiloton_TNT
+    display_unit: kiloton_TNT
+    symbol: E_H
+    sig_figs: 2
+    label: Yield of the Hiroshima bomb (US DOE / OSTI Manhattan Project history)
+    source: https://www.osti.gov/opennet/manhattan-project-history/Events/1945/hiroshima.htm
+  chelyabinsk_energy:
+    value: 440
+    unit: kiloton_TNT
+    display_unit: kiloton_TNT
+    symbol: E_C
+    label: Energy of the 2013 Chelyabinsk meteor airburst (NASA JPL)
+    source: https://www.jpl.nasa.gov/news/additional-details-on-the-large-fireball-event-over-russia-on-feb-15-2013/
+  moon_peak_odds:
+    value: 4.3
+    unit: percent
+    display_unit: percent
+    symbol: P_M
+    sig_figs: 2
+    label: Highest published chance of a Moon impact, June 2025 (NASA)
+    source: https://science.nasa.gov/blogs/planetary-defense/2025/06/05/nasas-webb-observations-update-asteroid-2024-yr4s-lunar-impact-odds/
+  earth_peak_odds:
+    value: 3.1
+    unit: percent
+    display_unit: percent
+    symbol: P_E
+    sig_figs: 2
+    label: Highest published chance of an Earth impact, 18 Feb 2025 (NASA CNEOS, via Wikipedia)
+    source: https://en.wikipedia.org/wiki/2024_YR4
+
+  earth_entry_speed:
+    value: 17.2
+    unit: kilometer / second
+    symbol: v_E
+    display_unit: mph
+    label: Speed it would have entered Earth's atmosphere at, 2032 (NASA CNEOS Sentry, via Wikipedia)
+    source: https://en.wikipedia.org/wiki/2024_YR4
+  tunguska_area:
+    value: 2150
+    unit: kilometer ** 2
+    symbol: A_T
+    display_unit: mile ** 2
+    sig_figs: 2
+    label: Forest flattened by the 1908 Tunguska airburst (Wikipedia)
+    source: https://en.wikipedia.org/wiki/Tunguska_event
+  nyc_land_area:
+    value: 778.18
+    unit: kilometer ** 2
+    symbol: A_NYC
+    display_unit: mile ** 2
+    label: Land area of New York City (US Census, via Wikipedia)
+    source: https://en.wikipedia.org/wiki/New_York_City
+  dart_period_change:
+    value: 33
+    unit: minute
+    display_unit: minute
+    symbol: \Delta T
+    sig_figs: 2
+    label: How much DART shortened Dimorphos's orbit (Thomas et al. 2023, Nature)
+    source: https://www.nature.com/articles/s41586-023-05805-2
+
+  carrier_mass:
+    value: 100000
+    unit: long_ton
+    symbol: m_C
+    display_unit: short_ton
+    label: Full-load displacement of a Ford-class aircraft carrier, the largest ever built (Wikipedia)
+    source: https://en.wikipedia.org/wiki/Gerald_R._Ford-class_aircraft_carrier
+
+results:
+  yr4_mass:
+    formula: yr4_density * 4 / 3 * pi * (yr4_diameter / 2) ** 3
+    symbol: m
+    display_unit: short_ton
+    headline: true
+    title: How much 2024 YR4 weighs
+    assumptions:
+      - a sphere 60 m wide
+      - solid rock at 3,000 kg per cubic meter
+    crosscheck:
+      none: no published mass for this density; the energy cross-check below covers it
+  impact_energy:
+    formula: 0.5 * yr4_mass * impact_speed ** 2
+    symbol: E
+    display_unit: megaton_TNT
+    headline: true
+    title: Energy released if it had hit the Moon
+    assumptions:
+      - all of its motion turns into heat, light and shock
+      - speed relative to the Moon of 13 km/s
+    crosscheck:
+      value: 6.5
+      unit: megaton_TNT
+      source: https://arxiv.org/abs/2506.11217
+  hiroshima_multiple:
+    formula: impact_energy / hiroshima_yield
+    symbol: N_H
+    sig_figs: 2
+    title: The impact in Hiroshima bombs
+    assumptions:
+      - Hiroshima bomb at 15 kilotons
+    crosscheck:
+      none: a ratio of two sourced numbers
+  chelyabinsk_multiple:
+    formula: impact_energy / chelyabinsk_energy
+    symbol: N_C
+    sig_figs: 2
+    title: The impact in Chelyabinsk meteors
+    assumptions:
+      - Chelyabinsk airburst at 440 kilotons
+    crosscheck:
+      none: a ratio of two sourced numbers
+  crater_vs_asteroid:
+    formula: crater_diameter / yr4_diameter
+    symbol: k
+    sig_figs: 2
+    title: How much wider the crater is than the rock
+    crosscheck:
+      none: a ratio of two sourced numbers
+  ejecta_to_earth:
+    formula: ejecta_escaping * earth_fraction
+    symbol: m_{E}
+    display_unit: short_ton
+    sig_figs: 2
+    headline: true
+    title: Moon rock that would rain on Earth
+    assumptions:
+      - the upper estimate of escaping debris
+      - an impact on the side of the Moon that sends the most to Earth
+    crosscheck:
+      none: the paper gives the fraction and the mass, not the product; check both on the source
+  earth_moon_hours:
+    formula: earth_moon_distance / impact_speed
+    symbol: t_{EM}
+    display_unit: hour
+    sig_figs: 2
+    title: Time for YR4 to cross the Earth to Moon distance
+    assumptions:
+      - constant speed of 13 km/s
+    crosscheck:
+      none: distance over speed
+  miss_in_moon_widths:
+    formula: miss_distance / moon_diameter
+    symbol: n
+    sig_figs: 2
+    headline: true
+    title: The near miss, measured in Moons
+    assumptions:
+      - the minimum miss distance from ESA
+    crosscheck:
+      none: a ratio of two sourced numbers
+
+  earth_impact_energy:
+    formula: 0.5 * yr4_mass * earth_entry_speed ** 2
+    symbol: E_E
+    display_unit: megaton_TNT
+    sig_figs: 2
+    headline: true
+    title: Energy if it had hit Earth instead
+    assumptions:
+      - same 60 m rock, solid at 3,000 kg per cubic meter
+      - atmospheric entry speed of 17.2 km/s
+    crosscheck:
+      none: "NASA's early 7.7 Mt figure used the smaller pre-Webb size; Wikipedia's Tunguska range (10 to 15 Mt) for a similar rock brackets ours"
+  earth_vs_moon:
+    formula: earth_impact_energy / impact_energy
+    symbol: r
+    sig_figs: 2
+    title: Earth hit versus Moon hit
+    crosscheck:
+      none: a ratio of two computed numbers (just the speed ratio squared)
+  tunguska_vs_nyc:
+    formula: tunguska_area / nyc_land_area
+    symbol: k_T
+    sig_figs: 2
+    title: Tunguska's flattened forest in New York Cities
+    crosscheck:
+      none: a ratio of two sourced numbers
+
+  carrier_multiple:
+    formula: yr4_mass / carrier_mass
+    symbol: k_C
+    sig_figs: 2
+    title: YR4 in aircraft carriers
+    crosscheck:
+      none: a ratio of a computed and a sourced number
+
+literal:
+  year_discovered: {value: 2024, kind: year}
+  year_peak: {value: 2025, kind: year}
+  year_ruled_out: {value: 2026, kind: year}
+  year_flyby: {value: 2032, kind: year}
+  year_chelyabinsk: {value: 2013, kind: year}
+  year_hiroshima: {value: 1945, kind: year}
+  apollo_days: {value: 3, kind: count}
+  year_tunguska: {value: 1908, kind: year}
+  year_dart: {value: 2022, kind: year}
+  year_dart_launch: {value: 2021, kind: year}
+  dart_months: {value: 10, kind: count}
+
+terms:
+  - 2024 YR4
+  - YR4
+  - Apollo 11
+
+# How the narrator says names with digits in them (used by tools/make_video.py)
+pronounce:
+  "2024 YR4": "twenty twenty-four Y R four"
+  "YR4": "Y R four"
+  "Apollo 11": "Apollo eleven"

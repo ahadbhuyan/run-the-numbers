@@ -1,0 +1,595 @@
+<!doctype html>
+<!--
+  Scene "doc_sun": batch 16 (the Sun, as NASA filmed it). Documentary style + trailer touches (founder, 2026-12-08):
+  a hit on the first frame, a riser into the big number, a low hit as the gold number lands. Calm cuts.
+  Helpers copied from doc_photos.html (batch 15). Images: NASA/SDO (SVS 14589), NASA/Bill Ingalls (Parker launch), Blue Marble.
+  Short 1: sflash, searths, sstorm, saurora. Short 2: c1859, ccarr, ctrip, csparks. Short 3: plaunch, plap, pfield, pshield.
+-->
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<style>
+  @font-face { font-family: "PF"; src: url(assets/fonts/PlayfairDisplay.ttf); font-weight: 400 900; }
+  @font-face { font-family: "GM"; src: url(assets/fonts/GeistMono-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: "GM"; src: url(assets/fonts/GeistMono-Bold.ttf); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0A0A0A; }
+  #root { position: relative; width: 100%; height: 100%; }
+  #stage { position: absolute; inset: 0; overflow: hidden; background: #0A0A0A; }
+  #cv { position: absolute; inset: 0; }
+  #grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; }
+  #vig { position: absolute; inset: 0; pointer-events: none;
+         background: radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="scene" data-no-timeline data-start="0" data-duration="__DURATION__" data-width="1080" data-height="1920">
+  <div id="stage" class="clip" data-start="0" data-duration="__DURATION__" data-track-index="0">
+    <canvas id="cv" width="1080" height="1920"></canvas>
+    <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
+    <div id="vig"></div>
+  </div>
+</div>
+<!-- Sound cues (tools/hf_scene.py). Times follow the T() times below: change both together. -->
+<script type="application/json" id="sfx">
+{
+  "sflash": [
+    {"sound": "braam", "at": "0.0", "role": "hit", "trim": -10, "len": 2.5},
+    {"sound": "marker_short", "at": "0.0", "role": "whoosh", "trim": -8, "peak": 0, "until": "0.6*dur/11.56"},
+    {"sound": "riser_trailer", "at": "1.6*dur/11.56", "role": "swell", "trim": -13, "until": "3.2*dur/11.56"},
+    {"sound": "hit_low", "at": "3.2*dur/11.56", "role": "hit", "trim": -10},
+    {"sound": "tape_rip", "at": "6.3*dur/11.56", "role": "pop", "trim": -8}
+  ],
+  "searths": [
+    {"sound": "pop_bubbly", "at": "0.4*dur/8.4", "role": "pop", "trim": -10},
+    {"sound": "riser_trailer", "at": "2.0*dur/8.4", "role": "swell", "trim": -13, "until": "3.4*dur/8.4"},
+    {"sound": "count_data", "at": "3.5*dur/8.4", "role": "tick", "trim": -18, "peak": 0, "until": "5.6*dur/8.4"},
+    {"sound": "hit_low", "at": "5.6*dur/8.4", "role": "hit", "trim": -16},
+    {"sound": "marker_long", "at": "6.3*dur/8.4", "role": "whoosh", "trim": -6, "peak": 0, "until": "7.4*dur/8.4"}
+  ],
+  "sstorm": [
+    {"sound": "whoosh_deep", "at": "0.0", "role": "whoosh", "trim": -10, "until": "1.4*dur/7.98"},
+    {"sound": "count_data", "at": "1.5*dur/7.98", "role": "tick", "trim": -14, "peak": 0, "until": "2.0*dur/7.98"},
+    {"sound": "braam", "at": "2.0*dur/7.98", "role": "hit", "trim": -10, "len": 2.5},
+    {"sound": "pop_glass", "at": "6.4*dur/7.98", "role": "pop", "trim": -7}
+  ],
+  "saurora": [
+    {"sound": "whoosh_soft", "at": "0.0", "role": "whoosh", "trim": -12, "until": "0.8*dur/6.13"},
+    {"sound": "swell", "at": "0.6*dur/6.13", "role": "swell", "trim": -12, "until": "2.4*dur/6.13"},
+    {"sound": "pop_confirm", "at": "2.4*dur/6.13", "role": "pop", "trim": -8}
+  ],
+  "c1859": [
+    {"sound": "braam", "at": "0.0", "role": "hit", "trim": -17, "len": 2.5},
+    {"sound": "tape_rip", "at": "0.8*dur/5.47", "role": "pop", "trim": -12},
+    {"sound": "swell", "at": "3.0*dur/5.47", "role": "swell", "trim": -18, "until": "4.4*dur/5.47"},
+    {"sound": "hit_low", "at": "4.4*dur/5.47", "role": "hit", "trim": -17}
+  ],
+  "ccarr": [
+    {"sound": "paper_rustle", "at": "0.05", "role": "whoosh", "trim": -8, "from": 1.5, "len": 0.9},
+    {"sound": "marker_long", "at": "0.0*dur/6.7", "role": "whoosh", "trim": -6, "peak": 0, "until": "0.9*dur/6.7"},
+    {"sound": "marker_short", "at": "2.4*dur/6.7", "role": "whoosh", "trim": -8, "peak": 0, "until": "3.1*dur/6.7"},
+    {"sound": "tape_rip", "at": "0.6*dur/6.7", "role": "pop", "trim": -8}
+  ],
+  "ctrip": [
+    {"sound": "whoosh_deep", "at": "2.3*dur/11.9", "role": "whoosh", "trim": -10, "until": "3.5*dur/11.9"},
+    {"sound": "riser_trailer", "at": "4.8*dur/11.9", "role": "swell", "trim": -13, "until": "6.4*dur/11.9"},
+    {"sound": "count_data", "at": "6.4*dur/11.9", "role": "tick", "trim": -18, "peak": 0, "until": "7.6*dur/11.9"},
+    {"sound": "hit_low", "at": "7.6*dur/11.9", "role": "hit", "trim": -16},
+    {"sound": "count_data", "at": "9.5*dur/11.9", "role": "tick", "trim": -18, "peak": 0, "until": "11.0*dur/11.9"},
+    {"sound": "pop_glass", "at": "11.0*dur/11.9", "role": "pop", "trim": -6}
+  ],
+  "csparks": [
+    {"sound": "stone_smash", "at": "0.1*dur/13.34", "role": "hit", "trim": -14, "len": 0.5},
+    {"sound": "whoosh_soft", "at": "2.9*dur/13.34", "role": "whoosh", "trim": -12, "until": "3.6*dur/13.34"},
+    {"sound": "swell", "at": "3.6*dur/13.34", "role": "swell", "trim": -12, "until": "5.8*dur/13.34"},
+    {"sound": "pop_confirm", "at": "5.8*dur/13.34", "role": "pop", "trim": -8},
+    {"sound": "riser_trailer", "at": "7.6*dur/13.34", "role": "swell", "trim": -13, "until": "9.2*dur/13.34"},
+    {"sound": "suck_short", "at": "9.1*dur/13.34", "role": "whoosh", "trim": -10},
+    {"sound": "braam", "at": "9.4*dur/13.34", "role": "hit", "trim": -10, "len": 3.0}
+  ],
+  "plaunch": [
+    {"sound": "braam", "at": "0.0", "role": "hit", "trim": -10, "len": 2.5},
+    {"sound": "tape_rip", "at": "1.7*dur/11.22", "role": "pop", "trim": -8},
+    {"sound": "riser_trailer", "at": "5.6*dur/11.22", "role": "swell", "trim": -13, "until": "7.2*dur/11.22"},
+    {"sound": "hit_low", "at": "7.2*dur/11.22", "role": "hit", "trim": -10}
+  ],
+  "plap": [
+    {"sound": "riser_trailer", "at": "0.2*dur/9.91", "role": "swell", "trim": -13, "until": "1.6*dur/9.91"},
+    {"sound": "count_data", "at": "1.6*dur/9.91", "role": "tick", "trim": -14, "peak": 0, "until": "3.7*dur/9.91"},
+    {"sound": "hit_low", "at": "3.7*dur/9.91", "role": "hit", "trim": -10},
+    {"sound": "whoosh_airy", "at": "5.0*dur/9.91", "role": "whoosh", "trim": -12, "until": "6.0*dur/9.91"},
+    {"sound": "count_data", "at": "8.0*dur/9.91", "role": "tick", "trim": -14, "peak": 0, "until": "9.4*dur/9.91"},
+    {"sound": "pop_glass", "at": "9.4*dur/9.91", "role": "pop", "trim": -6}
+  ],
+  "pfield": [
+    {"sound": "count_data", "at": "0.8*dur/13.28", "role": "tick", "trim": -14, "peak": 0, "until": "1.2*dur/13.28"},
+    {"sound": "pop_glass", "at": "1.0*dur/13.28", "role": "pop", "trim": -6},
+    {"sound": "marker_long", "at": "4.6*dur/13.28", "role": "whoosh", "trim": -6, "peak": 0, "until": "7.6*dur/13.28"},
+    {"sound": "riser_trailer", "at": "9.2*dur/13.28", "role": "swell", "trim": -13, "until": "10.8*dur/13.28"},
+    {"sound": "hit_low", "at": "10.8*dur/13.28", "role": "hit", "trim": -10}
+  ],
+  "pshield": [
+    {"sound": "swell", "at": "1.0*dur/11.9", "role": "swell", "trim": -12, "until": "2.9*dur/11.9"},
+    {"sound": "count_data", "at": "2.9*dur/11.9", "role": "tick", "trim": -14, "peak": 0, "until": "4.3*dur/11.9"},
+    {"sound": "hit_low", "at": "4.3*dur/11.9", "role": "hit", "trim": -10},
+    {"sound": "pop_confirm", "at": "7.9*dur/11.9", "role": "pop", "trim": -8}
+  ]
+}
+</script>
+<script>
+  window.SCENE = /*__SCENE__*/null;
+  window.__hf = window.__hf || {};
+  window.__hf.buildReady = window.__hf.buildReady || {};
+  window.__hf.buildReady.scene = new Promise((res) => { window.__sceneReady = res; });
+  window.__sceneT = 0;
+  window.addEventListener("hf-seek", (e) => {
+    window.__sceneT = e.detail.time;
+    if (window.__renderAt) window.__renderAt(e.detail.time);
+  });
+</script>
+<script type="module">
+const SC = window.SCENE, DUR = SC.duration, PART = SC.part || "sflash", N = SC.numbers;
+// design lengths = the rendered segment lengths (voice + make_video gaps); part 1's voice starts at 0.6 s (LEAD_IN)
+const DESIGN = {sflash: 11.56, searths: 8.4, sstorm: 7.98, saurora: 6.13, c1859: 5.47, ccarr: 6.7, ctrip: 11.9, csparks: 13.34, plaunch: 11.22, plap: 9.91, pfield: 13.28, pshield: 11.9};
+if (!(PART in DESIGN)) throw new Error(`doc_sun: unknown part ${PART}`);
+const k = DUR / DESIGN[PART];
+const T = (s) => s * k;                       // design seconds -> real seconds
+const $ = (id) => document.getElementById(id);
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const prog = (t, a, b) => clamp01((t - a) / (b - a));
+const ease = (u) => u * u * (3 - 2 * u);
+const easeOut = (u) => 1 - Math.pow(1 - u, 3);
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const num = (key) => { if (!N[key]) throw new Error(`doc_sun: numbers.json has no ${key}`); return N[key]; };
+const disp = (key) => num(key).display;
+const dispNum = (key) => parseFloat(String(disp(key)).replace(/,/g, ""));
+const si = (key) => num(key).si_value;
+const UP = (s) => s.toUpperCase();
+
+// ---------- shared look ----------
+const cv = $("cv"), c = cv.getContext("2d");
+const RED = "#E3301E", INK = "#141414", CREAM = "#F4F1EA";
+const gridPaper = (() => { const g = document.createElement("canvas"); g.width = 1200; g.height = 2040;
+  const x = g.getContext("2d"), r = mulberry32(7); x.fillStyle = "#E2621F"; x.fillRect(0, 0, 1200, 2040);
+  for (let i = 0; i < 26000; i++) { x.fillStyle = `rgba(${r() < .5 ? "90,30,0" : "255,200,150"},${0.05 + r() * 0.07})`;
+    x.fillRect(r() * 1200, r() * 2040, 1 + r() * 3, 1 + r() * 3); }
+  x.strokeStyle = "rgba(120,40,0,.35)"; x.lineWidth = 2;
+  for (let X = 0; X < 1200; X += 60) { x.beginPath(); x.moveTo(X, 0); x.lineTo(X, 2040); x.stroke(); }
+  for (let Y = 0; Y < 2040; Y += 60) { x.beginPath(); x.moveTo(0, Y); x.lineTo(1200, Y); x.stroke(); }
+  return g; })();
+const paperTex = (() => { const g = document.createElement("canvas"); g.width = 540; g.height = 960;
+  const x = g.getContext("2d"), r = mulberry32(5); x.fillStyle = "#808080"; x.fillRect(0, 0, 540, 960);
+  for (let i = 0; i < 14000; i++) { x.fillStyle = `rgba(${r() < .5 ? "40,30,20" : "255,245,225"},${0.08 + r() * 0.1})`;
+    x.fillRect(r() * 540, r() * 960, 1 + r() * 4, 1 + r() * 1.5); } return g; })();
+const grainTiles = Array.from({ length: 6 }, (_, n) => {
+  const g = document.createElement("canvas"); g.width = 540; g.height = 960;
+  const x = g.getContext("2d"), d = x.createImageData(540, 960), r = mulberry32(100 + n);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() - 0.5) * 120; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  x.putImageData(d, 0, 0); return g; });
+const mapImg = new Image(); mapImg.src = "assets/textures/bluemarble_4k.jpg";        // equirectangular 4096x2048
+
+function reset() { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = "none";
+  c.globalCompositeOperation = "source-over"; c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0; c.setLineDash([]); }
+function paperBg(t, push = 0.05) {           // orange graph paper with a slow push-in
+  const z = 1 + push * ease(t / DUR);
+  c.save(); c.translate(540, 900); c.scale(z, z); c.rotate(0.006 * ease(t / DUR)); c.drawImage(gridPaper, -600, -960); c.restore();
+}
+function darkBg(col = "#0A0A0A") { c.fillStyle = col; c.fillRect(0, 0, 1080, 1920); }
+function wobble(pts, seed, amp) { const r = mulberry32(seed);
+  return pts.map(([x, y], i) => [x + (r() - .5) * amp * (i ? 1 : 0), y + (r() - .5) * amp * (i ? 1 : 0)]); }
+function strokePart(pts, u, width, color) {  // draw the first share u of a polyline
+  if (u <= 0) return;
+  const len = []; let L = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); len.push(d); L += d; }
+  let left = u * L;
+  c.strokeStyle = color; c.lineWidth = width; c.lineCap = "round"; c.lineJoin = "round";
+  c.beginPath(); c.moveTo(...pts[0]);
+  for (let i = 1; i < pts.length && left > 0; i++) {
+    const f = Math.min(1, left / len[i - 1]);
+    c.lineTo(pts[i - 1][0] + f * (pts[i][0] - pts[i - 1][0]), pts[i - 1][1] + f * (pts[i][1] - pts[i - 1][1]));
+    left -= len[i - 1];
+  }
+  c.stroke();
+}
+function marker(pts, u, width = 9, seed = 3) {   // red marker with a soft shadow
+  c.save(); c.shadowColor = "rgba(0,0,0,.35)"; c.shadowBlur = 6; strokePart(wobble(pts, seed, 4), u, width, RED); c.restore(); }
+function ringPts(x, y, rx, ry, a0 = -2.0) {
+  return Array.from({ length: 40 }, (_, i) => { const a = a0 + i / 39 * (Math.PI * 2 + 0.5); return [x + rx * Math.cos(a), y + ry * Math.sin(a)]; }); }
+function arrowHead(x, y, ang, u) { if (u < 1) return;
+  marker([[x + 30 * Math.cos(ang + 2.6), y + 30 * Math.sin(ang + 2.6)], [x, y], [x + 30 * Math.cos(ang - 2.6), y + 30 * Math.sin(ang - 2.6)]], 1, 8, 9); }
+function pill(text, x, y, a, size = 30, lead = null, align = "center") {
+  if (a <= 0) return;
+  c.save(); c.globalAlpha = a; c.font = `700 ${size}px "GM"`;
+  const w = c.measureText(text).width + 34, h = Math.round(size * 1.8);
+  const x0 = align === "left" ? x : align === "right" ? x - w : x - w / 2;
+  if (lead) { c.strokeStyle = "rgba(244,241,234,.85)"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0 + w / 2, y); c.lineTo(...lead); c.stroke(); }
+  c.fillStyle = "rgba(8,8,8,.86)"; c.fillRect(x0, y - h / 2, w, h);
+  c.fillStyle = CREAM; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, x0 + w / 2, y + 1); c.restore();
+}
+function tag(x, y, w, h, rot, a, draw) {      // cream paper tag with a strip of tape; draw() writes in tag space
+  if (a <= 0) return;
+  c.save(); c.globalAlpha = a; c.translate(x, y + (1 - a) * 30); c.rotate(rot);
+  c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 24; c.shadowOffsetY = 12;
+  c.fillStyle = CREAM; c.fillRect(0, 0, w, h); c.shadowColor = "transparent";
+  c.fillStyle = "rgba(236,226,196,.88)"; c.save(); c.translate(-14, -4); c.rotate(-0.45); c.fillRect(-60, -18, 130, 38); c.restore();
+  c.textAlign = "left"; c.textBaseline = "alphabetic"; draw(); c.restore();
+}
+const typed = (s, t, a, b) => s.slice(0, Math.round(s.length * prog(t, a, b)));
+function gold(text, x, y, size, a, glow = 0.4) {
+  if (a <= 0) return;
+  c.save(); c.globalAlpha = Math.min(1, a); c.translate(x, y); const s = 1.25 - 0.25 * Math.min(1, a); c.scale(s, s);
+  const g = c.createLinearGradient(0, -size * 0.78, 0, size * 0.06);
+  g.addColorStop(0, "#FFE7A3"); g.addColorStop(0.45, "#F2B33D"); g.addColorStop(1, "#B9761C");
+  c.shadowColor = `rgba(255,170,50,${glow})`; c.shadowBlur = 30; c.fillStyle = g; c.textAlign = "center"; c.textBaseline = "alphabetic";
+  c.font = `900 ${size}px "PF"`; c.fillText(text, 0, 0); c.restore();
+}
+function mono(text, x, y, size, col, a = 1, align = "center", weight = 400, spacing = 0.12) {
+  if (a <= 0) return;
+  c.save(); c.globalAlpha = a; c.fillStyle = col; c.font = `${weight} ${size}px "GM"`; c.textAlign = align; c.textBaseline = "alphabetic";
+  if ("letterSpacing" in c) c.letterSpacing = `${spacing * size}px`;
+  c.fillText(text, x, y); c.restore();
+}
+function sheet(x, y, w, h, rot) {            // a cream sheet (the "print") with shadow and two strips of tape
+  c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(rot);
+  c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 40; c.shadowOffsetY = 18; c.fillStyle = CREAM; c.fillRect(-w / 2, -h / 2, w, h);
+  c.shadowColor = "transparent"; c.fillStyle = "rgba(236,226,196,.85)";
+  c.save(); c.translate(-w / 2 + 30, -h / 2 + 4); c.rotate(-0.42); c.fillRect(-75, -22, 150, 44); c.restore();
+  c.save(); c.translate(w / 2 - 30, h / 2 - 4); c.rotate(-0.36); c.fillRect(-75, -22, 150, 44); c.restore();
+  c.restore();
+}
+function rock(x, y, r, seed, rot = 0) {      // a rough grey space rock, lit from the upper left
+  const rr = mulberry32(seed), n = 30, rad = Array.from({ length: n }, () => 0.86 + rr() * 0.14);
+  c.save(); c.translate(x, y); c.rotate(rot);
+  c.beginPath();
+  for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, q = r * (rad[i % n] + rad[(i + 1) % n]) / 2; i ? c.lineTo(q * Math.cos(a), q * Math.sin(a)) : c.moveTo(q * Math.cos(a), q * Math.sin(a)); }
+  c.closePath();
+  const g = c.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r * 1.05);
+  g.addColorStop(0, "#9A938A"); g.addColorStop(0.55, "#57524C"); g.addColorStop(1, "#24211E");
+  c.fillStyle = g; c.fill(); c.save(); c.clip();
+  for (let i = 0; i < 9; i++) { const a = rr() * Math.PI * 2, d = rr() * r * 0.7, cr = r * (0.06 + rr() * 0.12);
+    const cx = d * Math.cos(a), cy = d * Math.sin(a);
+    c.fillStyle = "rgba(20,18,16,.45)"; c.beginPath(); c.ellipse(cx, cy, cr, cr * 0.8, a, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "rgba(200,190,175,.35)"; c.lineWidth = Math.max(1, r * 0.012); c.beginPath(); c.ellipse(cx - cr * 0.15, cy - cr * 0.15, cr, cr * 0.8, a, Math.PI, Math.PI * 1.8); c.stroke(); }
+  c.restore(); c.restore();
+}
+// the tiny astronaut ("you"), from the approved tunnel scene
+function person(px, py, s) {
+  c.save(); c.translate(px, py); c.scale(s, s);
+  c.fillStyle = "#FF5B14"; c.strokeStyle = "#FF5B14"; c.lineCap = "round"; c.lineWidth = 7;
+  c.beginPath(); c.moveTo(-6, -8); c.lineTo(-14, 12); c.moveTo(6, -8); c.lineTo(14, 12); c.stroke();
+  c.beginPath(); c.roundRect(-9, -12, 18, 30, 8); c.fill();
+  c.beginPath(); c.moveTo(-5, 16); c.lineTo(-7, 36); c.moveTo(5, 16); c.lineTo(7, 36); c.stroke();
+  c.fillStyle = "#FFFFFF"; c.beginPath(); c.arc(0, -22, 10, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#1A2238"; c.beginPath(); c.ellipse(2, -22, 6, 4.5, 0, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+
+// ---------- the map (Blue Marble), log zoom from a wide view to a place ----------
+const mapXY = ([lon, lat]) => [(lon + 180) / 360 * 4096, (90 - lat) / 180 * 2048];
+function camera(t, target, start, s0, s1, a, b, drift = 0.03) {
+  const e = ease(prog(t, a, b));
+  const s = Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * e) * (1 + drift * prog(t, b, DUR));
+  const P = mapXY(target);
+  let cx0 = start[0] + (P[0] - start[0]) * e, cy0 = start[1] + (P[1] - start[1]) * e;
+  cy0 = Math.min(2048 - 960 / s, Math.max(960 / s, cy0));
+  return { s, at: (ll) => { const [x, y] = mapXY(ll); return [540 + (x - cx0) * s, 960 + (y - cy0) * s]; }, cx0, cy0 };
+}
+function drawMap(cam, dim = 0) {
+  darkBg();
+  c.filter = "contrast(1.12) saturate(.8) sepia(.18) brightness(.92)";
+  for (const dx of [-4096, 0, 4096])               // wrap around the date line
+    c.drawImage(mapImg, 540 + (dx - cam.cx0) * cam.s, 960 - cam.cy0 * cam.s, 4096 * cam.s, 2048 * cam.s);
+  c.filter = "none";
+  c.globalCompositeOperation = "overlay"; c.globalAlpha = 0.35; c.drawImage(paperTex, 0, 0, 1080, 1920);
+  c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+  if (dim > 0) { c.fillStyle = `rgba(0,0,0,${dim})`; c.fillRect(0, 0, 1080, 1920); }
+}
+function placeRing(p, u, seed = 31, r = 50) {
+  marker(ringPts(p[0], p[1], r, r * 0.88, -1.9), u, 9, seed);
+  if (u > 0.98) { c.fillStyle = RED; c.beginPath(); c.arc(p[0], p[1], 7, 0, Math.PI * 2); c.fill(); }
+}
+function countryLabel(text, x, y, a) { c.save(); c.shadowColor = "rgba(0,0,0,.9)"; c.shadowBlur = 16; mono(text, x, y, 44, CREAM, a, "center", 700, 0.3); c.restore(); }
+
+// =====================================================================================
+// Batch 16: the Sun. T() times are the words' times in the recorded voice (part 1 of each Short +0.6 s lead-in).
+// =====================================================================================
+const f193 = new Image(); f193.src = "assets/textures/sdo_flare193_1400.jpg";     // NASA/SDO AIA 193, May 11, 2024 01:17 UT
+const f131 = new Image(); f131.src = "assets/textures/sdo_flare131_1400.jpg";     // NASA/SDO AIA 131, 01:25 UT
+const launchImg = new Image(); launchImg.src = "assets/textures/psp_launch_1400.jpg"; // NASA/Bill Ingalls, 1400x1065
+const FLARE = [1068, 868], SUN_C = [700, 736], SUN_R = 570;                       // in the 1400 px SDO images
+
+function print(img, iw, ih, x0, y0, S, rot, slap, filter = "contrast(1.08) brightness(1.05)") {
+  const w = iw * S, h = ih * S;
+  c.save(); c.translate(x0 + w / 2, y0 + h / 2); c.rotate(rot); c.scale(1.04 - 0.04 * slap, 1.04 - 0.04 * slap); c.translate(-(x0 + w / 2), -(y0 + h / 2));
+  c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 40; c.shadowOffsetY = 18; c.fillStyle = CREAM;
+  c.fillRect(x0 - 20, y0 - 20, w + 40, h + 84); c.shadowColor = "transparent";
+  c.filter = filter; c.drawImage(img, x0, y0, w, h); c.filter = "none";
+  c.fillStyle = "rgba(236,226,196,.85)";
+  c.save(); c.translate(x0 + 10, y0 - 16); c.rotate(-0.42); c.fillRect(-75, -22, 150, 44); c.restore();
+  c.save(); c.translate(x0 + w - 10, y0 + h + 60); c.rotate(-0.36); c.fillRect(-75, -22, 150, 44); c.restore();
+  c.restore();
+}
+function glowDot(x, y, r, a = 1, col = "120,170,255") {
+  c.save(); c.globalAlpha = a; const g = c.createRadialGradient(x, y, 0, x, y, r * 4);
+  g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, `rgba(${col},.65)`); g.addColorStop(1, `rgba(${col},0)`);
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 4, 0, Math.PI * 2); c.fill(); c.restore();
+}
+function earthDisc(x, y, r, lon0 = -100) {       // a small Earth from the Blue Marble, lit from the left
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.clip();
+  const sx = ((lon0 + 180) / 360) * 4096 - 512, sy = 300;
+  c.drawImage(mapImg, sx, sy, 1024, 1024, x - r, y - r, r * 2, r * 2);
+  const g = c.createRadialGradient(x - r * 0.4, y - r * 0.3, r * 0.2, x, y, r * 1.1);
+  g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.65)"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+  c.restore();
+}
+function sunGlow(x, y, r, a = 1) {
+  c.save(); c.globalAlpha = a; c.shadowColor = "rgba(255,170,60,.95)"; c.shadowBlur = r * 1.2;
+  const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "#FFF2C0"); g.addColorStop(0.7, "#FFB347"); g.addColorStop(1, "#E8701A");
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.restore();
+}
+function goldBox(y, h = 200) { c.fillStyle = "rgba(6,6,8,.86)"; c.fillRect(110, y, 860, h); }
+const fmt = (v, d = 0) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// ---------- Short 1: the May 2024 sunspot group ----------
+function sflash(t) {
+  paperBg(t, 0.04);
+  const S = 0.64, x0 = 92, y0 = 300, fx = x0 + FLARE[0] * S, fy = y0 + FLARE[1] * S, z = 1 + 0.06 * ease(t / DUR);
+  c.save(); c.translate(fx, fy); c.scale(z, z); c.translate(-fx, -fy);
+  print(f193, 1400, 1400, x0, y0, S, -0.012, easeOut(prog(t, 0, T(0.25))));
+  mono("NASA/SDO · AIA 193 · May 11, 2024", x0 + 4, y0 + 1400 * S + 50, 20, "#4A453D", 1, "left", 400, 0.04);
+  marker(ringPts(fx, fy, 70, 62, -1.9), 0.8 + 0.2 * easeOut(prog(t, 0, T(0.6))), 8, 401);
+  c.restore();
+  pill("THE FLASH", fx - 60, fy - 150, 1, 30, [fx - 30, fy - 70]);
+  if (t > T(3.2)) { goldBox(60, 210);
+    gold(`~${N.ar_ratio.display}× EARTH`, 540, 195, 100, easeOut(prog(t, T(3.2), T(3.45))));
+    mono("WIDE · THE SUNSPOT GROUP", 540, 250, 26, CREAM, easeOut(prog(t, T(4.4), T(4.7))), "center", 700, 0.16); }
+  tag(140, 1020, 560, 170, -0.03, easeOut(prog(t, T(6.3), T(6.6))), () => {
+    c.fillStyle = INK; c.font = '700 24px "GM"'; c.fillText("NASA · SOLAR DYNAMICS OBSERVATORY", 30, 50);
+    c.fillStyle = "#B4231A"; c.font = '900 60px "PF"'; c.fillText(typed(`May 11, ${N.ar_year.display}`, t, T(9.2), T(10.3)), 26, 134); });
+}
+
+function searths(t) {
+  darkBg("#060508");
+  // the Sun's edge as a backdrop, then the Earths in a row, to scale against each other
+  c.save(); c.globalAlpha = 0.55; c.drawImage(f193, 200, 100, 1000, 1000, -200, 760, 1480, 1480); c.restore();
+  const n = Number(N.ar_ratio.display), r = 30, x0 = 540 - n * r;
+  for (let i = 0; i < n; i++) { const a = prog(t, T(0.4 + i * 0.07), T(0.55 + i * 0.07)); if (a > 0) earthDisc(x0 + r + i * 2 * r, 860, r * easeOut(a), -95); }
+  const lu = ease(prog(t, T(2.0), T(2.9)));
+  marker([[x0, 930], [x0 + 2 * r * n, 930]], lu, 6, 402);
+  mono(`${n} EARTHS IN A ROW`, 540, 990, 24, CREAM, easeOut(prog(t, T(1.2), T(1.5))), "center", 700, 0.16);
+  if (t > T(3.3)) { goldBox(300, 210);
+    gold(`${fmt(Math.round(dispNum("ar_width") * ease(prog(t, T(3.5), T(5.6))) / 1000) * 1000)} MILES`, 540, 435, 100, easeOut(prog(t, T(3.3), T(3.5))));
+    mono("ACROSS", 540, 490, 26, CREAM, easeOut(prog(t, T(5.6), T(5.9))), "center", 700, 0.16); }
+  // more than halfway to the Moon
+  const mu = ease(prog(t, T(6.3), T(7.4)));
+  if (mu > 0) { const ex = 140, mx = 940, y = 1140;
+    earthDisc(ex, y, 26, -90); c.save(); c.beginPath(); c.arc(mx, y, 10, 0, Math.PI * 2); c.fillStyle = "#BDB7AE"; c.fill(); c.restore();
+    c.strokeStyle = "rgba(244,241,234,.35)"; c.lineWidth = 3; c.setLineDash([8, 8]); c.beginPath(); c.moveTo(ex, y); c.lineTo(mx, y); c.stroke(); c.setLineDash([]);
+    strokePart([[ex, y], [ex + (mx - ex) * si("ar_vs_moon"), y]], mu, 10, "#F2B33D");
+    pill("MORE THAN HALFWAY TO THE MOON", 540, 1210, easeOut(prog(t, T(6.7), T(7.0))), 24); }
+}
+
+function sstorm(t) {
+  darkBg("#05060A");
+  sunGlow(150, 640, 110);
+  earthDisc(930, 640, 40, -95);
+  // the blast travels Sun -> Earth (sped up)
+  const u = prog(t, 0, T(1.5));
+  if (u > 0 && u < 1) { const x = 260 + (890 - 260) * ease(u); glowDot(x, 640, 22, 1 - 0.3 * u, "255,150,60"); }
+  pill("SUN", 150, 800, 1, 24); pill("EARTH", 930, 730, 1, 24);
+  mono("SPED UP · NOT TO SCALE", 540, 860, 20, "#8A8170", 1, "center", 700, 0.2);
+  // the storm scale fills to G5
+  const levels = 5, bw = 140, x0 = 540 - levels * bw / 2 - 10, y0 = 1000, fill = prog(t, T(1.5), T(2.1));
+  for (let i = 0; i < levels; i++) { const on = fill * levels > i;
+    c.fillStyle = on ? (i === 4 ? "#E3301E" : `rgba(242,179,61,${0.5 + i * 0.1})`) : "rgba(244,241,234,.12)";
+    c.fillRect(x0 + i * (bw + 5), y0 + 160 - (i + 1) * 30, bw, (i + 1) * 30);
+    mono(`G${i + 1}`, x0 + i * (bw + 5) + bw / 2, y0 + 200, 24, CREAM, 1, "center", 700, 0.1); }
+  if (t > T(2.0)) { goldBox(220, 230);
+    gold("G5", 540, 380, 150, easeOut(prog(t, T(2.0), T(2.25))));
+    mono("THE TOP LEVEL", 540, 430, 26, CREAM, easeOut(prog(t, T(4.2), T(4.5))), "center", 700, 0.16); }
+  if (t > T(6.4)) pill(`FIRST G5 SINCE ${N.g_since.display}`, 540, 520, easeOut(prog(t, T(6.4), T(6.7))), 28);
+}
+
+function saurora(t) {
+  const cam = camera(t, [-97, 38], mapXY([-100, 46]), 1.7, 2.4, 0, T(1.2));
+  drawMap(cam, 0.35);
+  // the aurora's southern edge moves down to the southern U.S. (illustrative)
+  const lat = 58 - (58 - 31) * ease(prog(t, T(0.4), T(2.3)));
+  c.save(); c.globalCompositeOperation = "screen";
+  for (let k = 0; k < 3; k++) {
+    const pts = []; for (let lon = -128; lon <= -64; lon += 2) pts.push(cam.at([lon, lat + 2.5 * Math.sin(lon * 0.15 + t * 1.5 + k) + k * 2.5]));
+    c.strokeStyle = `rgba(90,255,160,${0.35 - k * 0.08})`; c.lineWidth = 50 - k * 12; c.lineCap = "round"; c.filter = "blur(18px)";
+    c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.stroke(); }
+  c.restore(); c.filter = "none";
+  countryLabel("UNITED STATES", ...cam.at([-99, 40]), 0.9);
+  pill("NORTHERN LIGHTS SEEN THIS FAR SOUTH", 540, 300, easeOut(prog(t, T(2.4), T(2.7))), 26);
+  mono("MAY 10-11, 2024 · ILLUSTRATION", 540, 1225, 20, CREAM, 1, "center", 700, 0.16);
+}
+
+// ---------- Short 2: the Carrington Event, 1859 ----------
+function telegraphStrip(t, y, burnA, burnB) {   // a paper telegraph tape with dots and dashes, burning from the right
+  const u = ease(prog(t, burnA, burnB)), xEnd = 1040 - 900 * u;
+  c.save(); c.translate(0, y); c.rotate(-0.03);
+  c.fillStyle = CREAM; c.fillRect(40, -34, Math.max(0, xEnd - 40), 68);
+  const r = mulberry32(77); c.fillStyle = INK;
+  for (let x = 70; x < xEnd - 20; x += 0) { const dash = r() < 0.45; c.fillRect(x, -6, dash ? 38 : 12, 12); x += (dash ? 38 : 12) + 16; }
+  if (u > 0 && u < 1) { for (let i = 0; i < 18; i++) { const rr = mulberry32(900 + i + Math.floor(t * 24));
+      const fx = xEnd + (rr() - 0.3) * 30, fh = 30 + rr() * 70; c.fillStyle = `rgba(255,${120 + rr() * 100},40,${0.5 + rr() * 0.4})`;
+      c.beginPath(); c.ellipse(fx, -fh / 2, 10 + rr() * 10, fh, 0, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = "#2A1A10"; c.fillRect(xEnd - 6, -34, 12, 68); }
+  c.restore();
+}
+function c1859(t) {
+  paperBg(t, 0.04);
+  const S = 0.5, x0 = 190, y0 = 240;
+  print(f131, 1400, 1400, x0, y0, S, 0.015, easeOut(prog(t, 0, T(0.25))), "contrast(1.1) brightness(1.1)");
+  mono("NASA/SDO · a modern flare, May 2024", x0 + 4, y0 + 1400 * S + 50, 20, "#4A453D", 1, "left", 400, 0.04);
+  tag(620, 250, 380, 150, 0.05, easeOut(prog(t, T(0.8), T(1.1))), () => {
+    c.fillStyle = INK; c.font = '700 24px "GM"'; c.fillText("SOLAR STORM", 28, 46);
+    c.fillStyle = "#B4231A"; c.font = '900 72px "PF"'; c.fillText(N.carr_year.display, 24, 128); });
+  telegraphStrip(t, 1080, T(3.0), T(4.8));
+  pill("TELEGRAPH PAPER", 300, 1180, easeOut(prog(t, T(3.3), T(3.6))), 24);
+}
+
+function ccarr(t) {
+  paperBg(t, 0.05);
+  // our own sketch in the spirit of an astronomer's notebook: the Sun's disk, a sunspot group, two bright flare patches
+  sheet(140, 280, 800, 800, -0.02);
+  marker(ringPts(540, 680, 300, 300, -1.6), ease(prog(t, 0, T(0.9))), 6, 411);
+  const r2 = mulberry32(12); c.save(); c.globalAlpha = easeOut(prog(t, T(0.6), T(1.2))); c.fillStyle = "#2B2620";
+  for (let i = 0; i < 14; i++) { c.beginPath(); c.ellipse(560 + (r2() - 0.5) * 160, 640 + (r2() - 0.5) * 90, 6 + r2() * 16, 5 + r2() * 12, r2() * 3, 0, Math.PI * 2); c.fill(); }
+  c.restore();
+  const fu = ease(prog(t, T(2.3), T(2.9)));
+  if (fu > 0) { glowDot(520, 640, 14 * fu, fu, "255,220,120"); glowDot(610, 660, 12 * fu, fu, "255,220,120"); }
+  marker(ringPts(565, 650, 120, 80, -1.2), ease(prog(t, T(2.4), T(3.1))), 7, 412);
+  mono("OUR SKETCH · NOT TO SCALE", 540, 1060, 20, "#4A453D", 1, "center", 700, 0.16);
+  tag(160, 1100, 760, 140, -0.02, easeOut(prog(t, T(0.6), T(0.9))), () => {
+    c.fillStyle = INK; c.font = '700 24px "GM"'; c.fillText("ASTRONOMER", 28, 44);
+    c.fillStyle = "#B4231A"; c.font = '900 52px "PF"'; c.fillText(typed("Richard Carrington", t, T(0.7), T(1.6)), 24, 108);
+    c.fillStyle = INK; c.font = '700 26px "GM"'; c.fillText(typed(`SEPT 1, ${N.carr_year.display}`, t, T(3.9), T(5.6)), 520, 44); });
+}
+
+function ctrip(t) {
+  darkBg("#05060A");
+  const Y = 700, xs = 140, xe = 940;
+  sunGlow(xs, Y, 90); earthDisc(xe, Y, 30, -40);
+  c.strokeStyle = "rgba(244,241,234,.3)"; c.lineWidth = 3; c.setLineDash([10, 10]); c.beginPath(); c.moveTo(xs + 100, Y); c.lineTo(xe - 40, Y); c.stroke(); c.setLineDash([]);
+  pill("SUN", xs, Y + 150, 1, 24); pill("EARTH", xe, Y + 90, 1, 24);
+  pill(UP(disp("sun_dist")), 540, Y - 70, easeOut(prog(t, T(3.0), T(3.3))), 26);
+  // the plasma cloud crosses, then the clock lands on 17.6
+  const u = prog(t, T(2.3), T(7.6));
+  if (u > 0 && u < 1) { const x = xs + 110 + (xe - 70 - xs - 110) * u; for (let k = 0; k < 3; k++) glowDot(x - k * 22, Y + (k - 1) * 14, 16 - k * 3, 0.9 - k * 0.25, "255,140,50"); }
+  if (t > T(6.2)) { goldBox(240, 210);
+    gold(`${(dispNum("carr_hours") * ease(prog(t, T(6.4), T(7.6)))).toFixed(1)} HOURS`, 540, 375, 110, easeOut(prog(t, T(6.2), T(6.4))));
+    mono("SUN TO EARTH · ABOUT", 540, 430, 26, CREAM, easeOut(prog(t, T(6.4), T(6.7))), "center", 700, 0.16); }
+  if (t > T(9.3)) { goldBox(960, 220);
+    gold(`${(5.3 * ease(prog(t, T(9.5), T(11.0)))).toFixed(1)} MILLION MPH`, 540, 1090, 82, easeOut(prog(t, T(9.3), T(9.5))));
+    mono("ON AVERAGE", 540, 1150, 26, CREAM, easeOut(prog(t, T(9.3), T(9.6))), "center", 700, 0.16); }
+}
+
+function csparks(t) {
+  if (t < T(2.9)) {
+    paperBg(t, 0.04);
+    // a telegraph key, sparks jumping off it
+    sheet(180, 420, 720, 560, 0.02);
+    c.fillStyle = "#3A2A1C"; c.fillRect(300, 820, 480, 60); c.fillStyle = "#8A6A3C"; c.fillRect(360, 760, 360, 40);
+    c.fillStyle = "#C9A45C"; c.beginPath(); c.arc(720, 750, 26, 0, Math.PI * 2); c.fill();
+    const r = mulberry32(31 + Math.floor(t * 12));
+    if (t > T(0.1)) for (let i = 0; i < 9; i++) { let x = 540 + (r() - 0.5) * 200, y = 740; c.strokeStyle = `rgba(255,${200 + r() * 55},120,.95)`; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (r() - 0.5) * 60; y -= 30 + r() * 30; c.lineTo(x, y); } c.stroke(); }
+    pill("TELEGRAPH OPERATORS SHOCKED", 540, 1060, easeOut(prog(t, T(1.7), T(2.0))), 26);
+  } else if (t < T(6.6)) {
+    const cam = camera(t, [-82, 16], mapXY([-95, 45]), 1.7, 2.2, T(2.9), T(4.2));
+    drawMap(cam, 0.3);
+    const lat = 50 - (50 - 9) * ease(prog(t, T(3.4), T(5.8)));
+    c.save(); c.globalCompositeOperation = "screen"; c.filter = "blur(18px)";
+    const pts = []; for (let lon = -120; lon <= -60; lon += 2) pts.push(cam.at([lon, lat + 2 * Math.sin(lon * 0.2 + t)]));
+    c.strokeStyle = "rgba(90,255,160,.35)"; c.lineWidth = 50; c.lineCap = "round"; c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.stroke();
+    c.restore(); c.filter = "none";
+    const pan = cam.at([-80, 9]); placeRing(pan, ease(prog(t, T(5.6), T(6.1))), 413, 44);
+    pill("PANAMA", pan[0] + 40, pan[1] - 90, easeOut(prog(t, T(5.8), T(6.1))), 28, [pan[0], pan[1] - 40]);
+    mono("AURORAS IN 1859 · ILLUSTRATION", 540, 1225, 20, CREAM, 1, "center", 700, 0.16);
+  } else {
+    darkBg("#040405");
+    mono("IF IT HAPPENED TODAY", 540, 560, 30, CREAM, easeOut(prog(t, T(6.7), T(7.1))), "center", 700, 0.2);
+    if (t > T(9.4)) { gold(`$${N.carr_cost.display} TRILLION`, 540, 760, 140, easeOut(prog(t, T(9.4), T(9.65))), 0.6);
+      mono("NEARLY · NOAA ESTIMATE", 540, 840, 26, CREAM, easeOut(prog(t, T(9.6), T(9.9))), "center", 700, 0.16); }
+  }
+}
+
+// ---------- Short 3: Parker Solar Probe ----------
+function plaunch(t) {
+  paperBg(t, 0.04);
+  const S = 0.64, x0 = 92, y0 = 330;
+  print(launchImg, 1400, 1065, x0, y0, S, -0.012, easeOut(prog(t, 0, T(0.25))));
+  mono("NASA/Bill Ingalls · Aug 12, 2018", x0 + 4, y0 + 1065 * S + 50, 20, "#4A453D", 1, "left", 400, 0.04);
+  // the rocket in the photo sits left of centre (Delta IV Heavy on the pad)
+  marker(ringPts(x0 + 880 * S, y0 + 610 * S, 80, 200, -1.9), 0.8 + 0.2 * easeOut(prog(t, 0, T(0.6))), 8, 421);
+  tag(500, 900, 520, 160, 0.03, easeOut(prog(t, T(1.7), T(2.0))), () => {
+    c.fillStyle = INK; c.font = '700 24px "GM"'; c.fillText("NASA", 28, 46);
+    c.fillStyle = "#B4231A"; c.font = '900 44px "PF"'; c.fillText(typed("Parker Solar Probe", t, T(2.4), T(3.4)), 24, 120); });
+  if (t > T(7.2)) { goldBox(60, 220);
+    gold("FASTEST EVER", 540, 195, 104, easeOut(prog(t, T(7.2), T(7.45))));
+    mono(`HUMAN-MADE OBJECT · DEC 24, ${N.psp_year.display}`, 540, 250, 24, CREAM, easeOut(prog(t, T(7.5), T(7.8))), "center", 700, 0.14); }
+}
+
+function plap(t) {
+  darkBg("#05060A");
+  const R = 260, cx = 540, cy = 860;
+  // a turning Earth: the Blue Marble slides behind a round mask
+  c.save(); c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.clip();
+  const off = (t * 60) % 4096; c.drawImage(mapImg, off, 200, 1700, 1650, cx - R * 1.6, cy - R, R * 3.2, R * 2);
+  c.drawImage(mapImg, off - 4096, 200, 1700, 1650, cx - R * 1.6, cy - R, R * 3.2, R * 2);
+  const g = c.createRadialGradient(cx - R * 0.4, cy - R * 0.3, R * 0.3, cx, cy, R * 1.05); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.7)");
+  c.fillStyle = g; c.fillRect(cx - R, cy - R, R * 2, R * 2); c.restore();
+  // the probe goes once around the equator (drawn as a ring)
+  const u = prog(t, T(5.0), T(9.4)), ang = -Math.PI / 2 + u * Math.PI * 2;
+  c.save(); c.strokeStyle = "rgba(242,179,61,.8)"; c.lineWidth = 5; c.beginPath(); c.ellipse(cx, cy, R + 40, 70, 0, -Math.PI / 2, ang * 0 + -Math.PI / 2 + u * Math.PI * 2); c.stroke(); c.restore();
+  if (u > 0 && u < 1) glowDot(cx + (R + 40) * Math.cos(ang), cy + 70 * Math.sin(ang), 8, 1, "255,200,120");
+  mono("AROUND THE EQUATOR · ILLUSTRATION", 540, 1225, 20, CREAM, 1, "center", 700, 0.16);
+  goldBox(150, 210);
+  if (t < T(7.6)) { gold(`${fmt(Math.round(dispNum("psp_speed") * ease(prog(t, T(1.6), T(3.7))) / 1000) * 1000)} MPH`, 540, 285, 104, easeOut(prog(t, 0, T(0.3))));
+    mono("TOP SPEED", 540, 340, 26, CREAM, 1, "center", 700, 0.16); }
+  else { gold(`${(dispNum("psp_lap") * ease(prog(t, T(8.0), T(9.4)))).toFixed(1)} MINUTES`, 540, 285, 104, easeOut(prog(t, T(7.6), T(7.85))));
+    mono("ONE LAP OF EARTH", 540, 340, 26, CREAM, 1, "center", 700, 0.16); }
+}
+
+function pfield(t) {
+  darkBg("#05060A");
+  // a football field top-down: the Sun on the top goal line, Earth on the bottom one (100 yards)
+  const top = 320, bot = 1160, L = 150, Rr = 900, a = easeOut(prog(t, T(4.4), T(5.0)));
+  if (a > 0) { c.save(); c.globalAlpha = a; c.fillStyle = "#1F5A2C"; c.fillRect(L, top, Rr - L, bot - top);
+    c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 3;
+    for (let k = 0; k <= 10; k++) { const y = top + (bot - top) * k / 10, w = ease(prog(t, T(4.6 + k * 0.25), T(4.9 + k * 0.25)));
+      c.beginPath(); c.moveTo(L, y); c.lineTo(L + (Rr - L) * w, y); c.stroke(); }
+    c.restore(); }
+  sunGlow(540, top, 60 * (0.4 + 0.6 * a) + 10);
+  earthDisc(540, bot, 18, -90);
+  if (a > 0) { pill("SUN", 840, top - 70, a, 24); pill("EARTH", 840, bot + 50, a, 24); mono("100 YARDS", 918, (top + bot) / 2, 20, CREAM, a, "left", 700, 0.1); }
+  if (t < T(4.4)) { goldBox(620, 220);
+    gold(UP(disp("psp_close")), 540, 760, 84, easeOut(prog(t, T(0.8), T(1.0))));
+    mono("FROM THE SUN'S SURFACE", 540, 815, 26, CREAM, easeOut(prog(t, T(3.1), T(3.4))), "center", 700, 0.16); }
+  // the probe at about 4 yards from the Sun's goal line
+  const py = top + (bot - top) * si("psp_yards") / 100, pu = ease(prog(t, T(10.0), T(10.9)));
+  if (pu > 0) { glowDot(540, py, 7, 1, "255,220,150"); marker(ringPts(540, py, 46, 30, -1.9), pu, 6, 431);
+    pill(`ABOUT ${N.psp_yards.display} YARDS`, 760, py + 70, easeOut(prog(t, T(10.8), T(11.1))), 28, [600, py + 20]); }
+}
+
+function pshield(t) {
+  darkBg("#05060A");
+  // the probe: a round heat shield facing the Sun (top), the instruments tucked in its shadow (simplified drawing)
+  const cx = 540, cy = 820, hot = ease(prog(t, T(1.0), T(4.3)));
+  c.save(); const g = c.createLinearGradient(0, 0, 0, 700); g.addColorStop(0, `rgba(255,150,40,${0.55 * hot})`); g.addColorStop(1, "rgba(255,150,40,0)");
+  c.fillStyle = g; c.fillRect(0, 0, 1080, 720); c.restore();
+  c.save(); c.fillStyle = `rgb(${200 + 55 * hot},${200 - 60 * hot},${190 - 140 * hot})`; c.shadowColor = `rgba(255,140,40,${hot})`; c.shadowBlur = 50 * hot;
+  c.beginPath(); c.ellipse(cx, cy - 120, 260, 46, 0, 0, Math.PI * 2); c.fill(); c.restore();
+  c.fillStyle = "#3C4250"; c.fillRect(cx - 90, cy - 80, 180, 220); c.fillStyle = "#24304A"; c.fillRect(cx - 230, cy + 10, 120, 50); c.fillRect(cx + 110, cy + 10, 120, 50);
+  pill("HEAT SHIELD", 820, cy - 200, easeOut(prog(t, T(0.8), T(1.1))), 24, [740, cy - 140]);
+  mono("SIMPLIFIED DRAWING", 540, 1225, 20, "#8A8170", 1, "center", 700, 0.2);
+  if (t > T(2.7)) { goldBox(220, 210);
+    gold(`${fmt(Math.round(dispNum("psp_shield") * ease(prog(t, T(2.9), T(4.3))) / 10) * 10)}°F`, 540, 355, 110, easeOut(prog(t, T(2.7), T(2.9))));
+    mono("EXPECTED, ON THE SUN SIDE", 540, 410, 26, CREAM, easeOut(prog(t, T(4.3), T(4.6))), "center", 700, 0.16); }
+  if (t > T(7.9)) pill("BEHIND IT: ABOUT ROOM TEMPERATURE", 540, cy + 230, easeOut(prog(t, T(7.9), T(8.2))), 26);
+}
+
+// ---------- one frame, from time alone ----------
+const PARTS = { sflash, searths, sstorm, saurora, c1859, ccarr, ctrip, csparks, plaunch, plap, pfield, pshield };
+const gr = $("grain").getContext("2d");
+const PAPER = new Set(["sflash", "c1859", "ccarr", "plaunch", "csparks"]);
+function renderAt(t) {
+  reset(); PARTS[PART](t); reset();
+  gr.setTransform(1, 0, 0, 1, 0, 0); gr.globalAlpha = 1;
+  gr.drawImage(grainTiles[Math.floor(t * 24) % grainTiles.length], 0, 0);
+  $("grain").style.opacity = PAPER.has(PART) ? 0.22 : 0.32;
+}
+await Promise.all([f193, f131, launchImg, mapImg].map((im) => im.decode()));
+await document.fonts.load('900 300px "PF"'); await document.fonts.load('400 26px "GM"'); await document.fonts.load('700 26px "GM"');
+await document.fonts.ready;
+window.__renderAt = renderAt;
+renderAt(window.__sceneT || 0);
+window.__sceneReady();
+</script>
+</body>
+</html>
