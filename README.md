@@ -4,15 +4,15 @@ A Claude Code pipeline that makes science YouTube Shorts from topic to scheduled
 real channel, [Run The Numbers Math](https://www.youtube.com/@runthenumbersmath), which answers "what would actually happen if…?" questions with
 real numbers.
 
-**Results so far (27 Oct – 14 Dec 2026):**
+**Results so far (27 Oct – 15 Dec 2026):**
 - 50 Shorts published
 - about 32,000 views in total
-- 21 Shorts with more than 1,000 views each
+- 20 Shorts with more than 1,000 views each
 
 ## What it does
 
 One topic becomes a batch of three or four Shorts. Claude runs each step with the tools in `tools/`,
-and the gates below are where a person checks the work.
+inside the rules described under "How it's supervised".
 
 | Step | Tool | What happens |
 |---|---|---|
@@ -29,12 +29,12 @@ and the gates below are where a person checks the work.
 
 The full run order and rules are in [`workflows/make_whatif_episode.md`](workflows/make_whatif_episode.md).
 
-## Human gates
+## How it's supervised
 
-The agent stops and asks before:
-1. spending paid generation credits,
-2. recording the voice,
-3. anything goes public.
+The workflow has three points where the agent asks first: paid credits, the voice and the upload.
+Since 27 Oct I've let whole batches run without stopping, inside fixed rules. The numbers and
+language checks are never skipped. Paid AI clips stay off. Shorts upload as private and go public on
+a schedule, never two within 4 hours.
 
 ## Try it
 
