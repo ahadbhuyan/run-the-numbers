@@ -5,7 +5,7 @@ real channel, [Run The Numbers Math](https://www.youtube.com/@runthenumbersmath)
 real numbers.
 
 **Results so far (27 Oct – 15 Dec 2026):**
-- 50 Shorts published
+- 49 Shorts published
 - about 32,000 views in total
 - 20 Shorts with more than 1,000 views each
 
@@ -54,8 +54,9 @@ source of each one).
 
 ## Lessons from running it
 
-- **Footage decides the topic.** After paid AI clips stopped, topics were chosen by whether NASA had
-  strong real footage of the event. The Shorts still did well without new paid clips.
+- **Footage decides the topic.** After paid AI clips stopped, views dropped: the median Short went from
+  1,055 views (23 Shorts with AI clips) to 212 (24 with NASA footage only). The cheaper format stayed,
+  and topics are now picked by how strong NASA's real footage of the event is.
 - **The numbers get their own gate.** A science channel loses trust with one wrong number, so nothing
   on screen is typed in by hand. Every number comes from `whatif_calc.py`.
 - **Comments get read as corrections.** `channel_pulse.py` flags any comment that might be a viewer
