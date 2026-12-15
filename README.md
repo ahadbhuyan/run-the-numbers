@@ -9,6 +9,25 @@ real numbers.
 - about 32,000 views in total
 - 20 Shorts with more than 1,000 views each
 
+## Background
+
+I started this project to learn Claude Code and agentic workflows. I have no engineering background, and I
+wanted to learn on a real project instead of tutorials. A YouTube Shorts channel made a good test. Every
+Short goes through the same steps: topic, numbers, script, voice, visuals, render and upload. A mistake at
+any step is one that viewers will notice.
+
+On 26 October 2026 the project was a folder of small Python tools and one written workflow for Claude to
+follow. The first Shorts went out the next day. That same day, a viewer left a two-word comment: "Past
+tense?" They were right: a script described a 2029 asteroid flyby as if it had already happened. I didn't
+just fix that one video. I added a rule to the workflow, a check that stops a script with the same mistake
+before any voice is recorded, and tests built from the exact line the viewer caught. Most of the pipeline
+grew this way. When something went wrong, the fix became a rule, a check or a test.
+
+Seven weeks later, the learning project runs a real channel. Most of the time Claude runs whole batches
+from topic to scheduled upload, inside fixed rules. The workflow still asks me first about three things:
+paid credits, the voice and the upload. Run The Numbers Math now has 49 Shorts and about 32,000 views. What
+I learned along the way is under "Lessons from running it" below.
+
 ## What it does
 
 One topic becomes a batch of three or four Shorts. Claude runs each step with the tools in `tools/`,
